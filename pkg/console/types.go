@@ -18,8 +18,6 @@ type Entry struct {
 	Model  string  `yaml:"model,omitempty"`
 	Models []Model `yaml:"models,omitempty"`
 
-	orderIdx int
-
 	// Compiled matchers (built once in the factory).
 	compiledBrand  common.UniversalRegexSubmatch
 	compiledModels []common.UniversalRegexSubmatch
@@ -29,9 +27,6 @@ type Entry struct {
 func (e *Entry) GetRegex() string {
 	return e.Regex
 }
-
-// Order preserves YAML order for deterministic "first match wins" selection.
-func (e *Entry) Order() int { return e.orderIdx }
 
 // Model represents a model-specific rule inside an entry.
 type Model struct {

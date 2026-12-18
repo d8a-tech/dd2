@@ -61,14 +61,14 @@ func TestParse(t *testing.T) {
 			p := factory.NewParser(tc.UserAgent)
 			got := p.Parse()
 			if got == nil {
-				candidates := common.SelectCandidates(factory.entries, factory.index, tc.UserAgent, factory.mode)
+				candidates := common.CandidatesForScan(factory.entries, factory.index, tc.UserAgent, common.CompiledCompatibility, nil)
 				brands := make([]string, 0, len(candidates))
 				for _, c := range candidates {
 					if c != nil {
 						brands = append(brands, c.Brand)
 					}
 				}
-				t.Fatalf("Parse(): got nil, want match (mode=%v candidates=%v ua=%q)", factory.mode, brands, tc.UserAgent)
+				t.Fatalf("Parse(): got nil, want match (candidates=%v ua=%q)", brands, tc.UserAgent)
 			}
 
 			assert.Equal(t, tc.Device.Type, got.Type, "Type mismatch (ua=%q)", tc.UserAgent)

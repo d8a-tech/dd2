@@ -25,16 +25,11 @@ func (p *Parser) ParseWithScan(scan *common.Scan) *Match {
 		return nil
 	}
 
-	candidates := common.CandidatesForScan(p.factory.entries, p.factory.index, p.userAgent, p.factory.mode, scan)
+	candidates := common.CandidatesForScan(p.factory.entries, p.factory.index, p.userAgent, common.CompiledCompatibility, scan)
 
 	// Phase 1: try indexed candidates (fast path).
 	if m := p.matchFrom(candidates); m != nil {
 		return m
-	}
-
-	// Phase 2: if index was used but produced no match, fall back to full scan to preserve correctness.
-	if p.factory.index != nil && p.factory.mode == common.Compatibility {
-		return p.matchFrom(p.factory.entries)
 	}
 
 	return nil

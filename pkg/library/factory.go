@@ -18,9 +18,6 @@ type ParserFactory struct {
 
 	// Keyword index for fast candidate lookup.
 	index *common.PatternIndex[*Entry]
-
-	// Candidate selection behavior (Compatibility vs StrictIndex).
-	mode common.CandidateMode
 }
 
 // NewParserFactory creates a factory by loading and compiling regexes from the embedded YAML DB.
@@ -34,15 +31,11 @@ func NewParserFactory(opts ...common.FactoryOption) (*ParserFactory, error) {
 	if err := yaml.Unmarshal(data, &entries); err != nil {
 		return nil, fmt.Errorf("parsing regexes YAML: %w", err)
 	}
-	for i := range entries {
-		entries[i].orderIdx = i
-	}
 
 	cfg := common.ApplyFactoryOptions(opts)
-	compiler := common.NewRegexCompiler(cfg.RegexMode)
+	compiler := common.NewRegexCompiler(common.Auto)
 	f := &ParserFactory{
 		entries: entries,
-		mode:    cfg.CandidateMode,
 	}
 	f.patterns = make([]*Entry, len(f.entries))
 	for i := range f.entries {
@@ -50,17 +43,14 @@ func NewParserFactory(opts ...common.FactoryOption) (*ParserFactory, error) {
 	}
 	f.index = common.NewRuleIndex(f.patterns, cfg)
 
-	if err := f.compileAll(compiler, cfg.RegexMode); err != nil {
+	if err := f.compileAll(compiler); err != nil {
 		return nil, err
 	}
 
 	return f, nil
 }
 
-// NewDefaultParserFactory is an alias for NewParserFactory kept for compatibility.
-func NewDefaultParserFactory() (*ParserFactory, error) { return NewParserFactory() }
-
-func (f *ParserFactory) compileAll(compiler *common.RegexCompiler, regexMode common.RegexMode) error {
+func (f *ParserFactory) compileAll(compiler *common.RegexCompiler) error {
 	for i := range f.entries {
 		e := &f.entries[i]
 		if e.Regex == "" {
@@ -70,10 +60,6 @@ func (f *ParserFactory) compileAll(compiler *common.RegexCompiler, regexMode com
 		wrapped := common.WrapDeviceDetectorPattern(e.Regex)
 		re, err := compiler.CompileSubmatch(wrapped)
 		if err != nil {
-			// In Re2Only mode, skip patterns that can't compile
-			if regexMode == common.Re2Only {
-				continue
-			}
 			return fmt.Errorf("compiling library pattern (%s): %w", e.Name, err)
 		}
 		e.compiled = re

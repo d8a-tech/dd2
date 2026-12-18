@@ -36,7 +36,7 @@ func NewParserFactory(opts ...common.FactoryOption) (*ParserFactory, error) {
 	}
 
 	cfg := common.ApplyFactoryOptions(opts)
-	compiler := common.NewRegexCompiler(cfg.RegexMode)
+	compiler := common.NewRegexCompiler(common.Auto)
 
 	f := &ParserFactory{
 		regexes:  entries,
@@ -47,7 +47,7 @@ func NewParserFactory(opts ...common.FactoryOption) (*ParserFactory, error) {
 	f.buildKeywordIndex(cfg)
 
 	// Pre-compile all regexes
-	if err := f.compileAll(compiler, cfg.RegexMode); err != nil {
+	if err := f.compileAll(compiler); err != nil {
 		return nil, err
 	}
 
@@ -65,14 +65,10 @@ func (f *ParserFactory) buildKeywordIndex(cfg common.FactoryConfig) {
 }
 
 // compileAll pre-compiles all regex patterns.
-func (f *ParserFactory) compileAll(compiler *common.RegexCompiler, regexMode common.RegexMode) error {
+func (f *ParserFactory) compileAll(compiler *common.RegexCompiler) error {
 	// Pre-compile individual patterns
 	for _, entry := range f.regexes {
 		if err := f.compilePattern(entry.Regex, compiler); err != nil {
-			// In Re2Only mode, skip patterns that can't compile
-			if regexMode == common.Re2Only {
-				continue
-			}
 			return fmt.Errorf("compiling pattern %q: %w", entry.Regex, err)
 		}
 	}
@@ -113,11 +109,6 @@ func (f *ParserFactory) Parse(ua string, opts ...Option) *BotMatch {
 // IsBot is a convenience method that checks if a user agent is a bot.
 func (f *ParserFactory) IsBot(ua string) bool {
 	return f.Parse(ua) != nil
-}
-
-// IndexStats returns statistics about the keyword index.
-func (f *ParserFactory) IndexStats() common.IndexStats {
-	return f.index.Stats()
 }
 
 // wrapPattern wraps a regex pattern with the prefix matching logic from PHP.

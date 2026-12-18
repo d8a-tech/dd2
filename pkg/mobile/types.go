@@ -12,7 +12,6 @@ type Entry struct {
 	Models []Model // Model-specific patterns (optional)
 
 	// Internal fields
-	orderIdx       int                           // Position in YAML for deterministic matching
 	compiledBrand  common.UniversalRegexSubmatch // Compiled brand regex
 	compiledModels []common.UniversalRegexSubmatch
 	modelFilter    *common.ModelFilter
@@ -21,16 +20,6 @@ type Entry struct {
 // GetRegex implements common.Pattern for keyword indexing.
 func (e *Entry) GetRegex() string {
 	return e.Regex
-}
-
-// GetPosition implements common.OrderedPattern.
-func (e *Entry) GetPosition() int {
-	return e.orderIdx
-}
-
-// SetPosition implements common.OrderedPattern.
-func (e *Entry) SetPosition(pos int) {
-	e.orderIdx = pos
 }
 
 // Model represents a specific model pattern within a brand.

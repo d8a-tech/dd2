@@ -61,8 +61,8 @@ func TestParse(t *testing.T) {
 		t.Run("case_"+strconv.Itoa(i), func(t *testing.T) {
 			got := factory.Parse(tc.UserAgent)
 			if got == nil {
-				// Show what the parser would consider as candidates (order-preserving, with Compatibility empty-candidate fallback).
-				cands := common.SelectCandidates(factory.patterns, factory.index, tc.UserAgent, factory.mode)
+				// Show what the parser would consider as candidates (order-preserving, compiled candidates).
+				cands := common.CandidatesForScan(factory.patterns, factory.index, tc.UserAgent, common.CompiledCompatibility, nil)
 				names := make([]string, 0, len(cands))
 				for _, c := range cands {
 					if c != nil {
@@ -70,7 +70,7 @@ func TestParse(t *testing.T) {
 					}
 				}
 
-				t.Fatalf("Parse(): got nil, want match (mode=%v candidates=%v ua=%q)", factory.mode, names, tc.UserAgent)
+				t.Fatalf("Parse(): got nil, want match (candidates=%v ua=%q)", names, tc.UserAgent)
 			}
 			assert.Equal(t, tc.Client.Type, got.Type, "Type mismatch (ua=%q)", tc.UserAgent)
 			assert.Equal(t, tc.Client.Name, got.Name, "Name mismatch (ua=%q)", tc.UserAgent)

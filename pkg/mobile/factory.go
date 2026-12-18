@@ -15,9 +15,6 @@ type ParserFactory struct {
 
 	// Keyword index for fast candidate lookup.
 	index *common.PatternIndex[*Entry]
-
-	// Candidate selection behavior (Compatibility vs StrictIndex).
-	mode common.CandidateMode
 }
 
 // NewParserFactory loads and compiles the mobile regex DB from YAML.
@@ -41,7 +38,6 @@ func NewDeviceFactory(name string, opts ...common.FactoryOption) (*ParserFactory
 	cfg := common.ApplyFactoryOptions(opts)
 	f := &ParserFactory{
 		entries: entries,
-		mode:    cfg.CandidateMode,
 	}
 	f.index = common.NewRuleIndex(f.entries, cfg)
 
@@ -51,9 +47,6 @@ func NewDeviceFactory(name string, opts ...common.FactoryOption) (*ParserFactory
 
 	return f, nil
 }
-
-// NewDefaultParserFactory is an alias for NewParserFactory kept for compatibility.
-func NewDefaultParserFactory() (*ParserFactory, error) { return NewParserFactory() }
 
 // NewParser creates a new Parser instance for parsing a single user agent.
 func (f *ParserFactory) NewParser(ua string, opts ...Option) *Parser {
@@ -72,14 +65,6 @@ func (f *ParserFactory) Parse(ua string, opts ...Option) *Match {
 	return f.NewParser(ua, opts...).Parse()
 }
 
-// Stats returns index statistics for debugging/monitoring.
-func (f *ParserFactory) Stats() common.IndexStats {
-	if f.index == nil {
-		return common.IndexStats{TotalPatterns: len(f.entries)}
-	}
-	return f.index.Stats()
-}
-
 func (f *ParserFactory) compileAll(cfg common.FactoryConfig) error {
 	for _, e := range f.entries {
 		if e == nil {
@@ -88,16 +73,12 @@ func (f *ParserFactory) compileAll(cfg common.FactoryConfig) error {
 
 		re, err := cfg.CompileRule(e.Regex)
 		if err != nil {
-			// In Re2Only mode, skip patterns that can't compile
-			if cfg.RegexMode == common.Re2Only {
-				continue
-			}
 			return fmt.Errorf("compiling brand regex (%s / %q): %w", e.Brand, e.Regex, err)
 		}
 		e.compiledBrand = re
 
 		e.compiledModels = nil
-		if f.mode == common.CompiledCompatibility && len(e.Models) >= 16 {
+		if len(e.Models) >= 16 {
 			e.modelFilter = cfg.Shared.Models(len(e.Models), func(i int) string { return e.Models[i].Regex })
 		}
 		if len(e.Models) > 0 {
@@ -106,10 +87,6 @@ func (f *ParserFactory) compileAll(cfg common.FactoryConfig) error {
 				m := e.Models[i]
 				mre, err := cfg.CompileRule(m.Regex)
 				if err != nil {
-					// In Re2Only mode, skip model patterns that can't compile
-					if cfg.RegexMode == common.Re2Only {
-						continue
-					}
 					return fmt.Errorf("compiling model regex (%s / %q): %w", e.Brand, m.Regex, err)
 				}
 				e.compiledModels[i] = mre
@@ -161,11 +138,10 @@ func parseMobilesYAMLOrdered(data []byte) ([]*Entry, error) {
 		}
 
 		entry := &Entry{
-			Brand:    brand,
-			Regex:    tmp.Regex,
-			Device:   tmp.Device,
-			Model:    tmp.Model,
-			orderIdx: len(out),
+			Brand:  brand,
+			Regex:  tmp.Regex,
+			Device: tmp.Device,
+			Model:  tmp.Model,
 		}
 
 		if len(tmp.Models) > 0 {

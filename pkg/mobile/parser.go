@@ -38,9 +38,6 @@ func (p *Parser) ParseWithScan(scan *common.Scan) *Match {
 	ua := RestoreUserAgent(p.userAgent, p.clientHints)
 
 	// Keyword hits cannot take priority over earlier matching brands.
-	if p.factory.mode == common.StrictIndex {
-		return p.matchFrom(common.CandidatesForScan(p.factory.entries, p.factory.index, ua, p.factory.mode, scan), ua)
-	}
 	return p.matchFrom(p.factory.index.FileCandidates(ua, scan), ua)
 }
 

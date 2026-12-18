@@ -14,24 +14,11 @@ type BotEntry struct {
 	Category string    `yaml:"category,omitempty"`
 	URL      string    `yaml:"url,omitempty"`
 	Producer *Producer `yaml:"producer,omitempty"`
-
-	// position tracks the original order in the YAML file for first-match-wins semantics
-	position int
 }
 
 // GetRegex implements the common.Pattern interface.
 func (b *BotEntry) GetRegex() string {
 	return b.Regex
-}
-
-// GetPosition implements the common.OrderedPattern interface.
-func (b *BotEntry) GetPosition() int {
-	return b.position
-}
-
-// SetPosition implements the common.OrderedPattern interface.
-func (b *BotEntry) SetPosition(pos int) {
-	b.position = pos
 }
 
 // BotMatch represents the result of a successful bot detection.

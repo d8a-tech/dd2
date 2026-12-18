@@ -18,9 +18,6 @@ type ParserFactory struct {
 
 	// Keyword index for fast candidate lookup.
 	index *common.PatternIndex[*Entry]
-
-	// Candidate selection behavior (Compatibility vs StrictIndex).
-	mode common.CandidateMode
 }
 
 // NewParserFactory loads and compiles the notebook regex DB from the embedded YAML DB.
@@ -36,25 +33,21 @@ func NewParserFactory(opts ...common.FactoryOption) (*ParserFactory, error) {
 	}
 
 	cfg := common.ApplyFactoryOptions(opts)
-	compiler := common.NewRegexCompiler(cfg.RegexMode)
+	compiler := common.NewRegexCompiler(common.Auto)
 	f := &ParserFactory{
 		entries: entries,
-		mode:    cfg.CandidateMode,
 	}
 	f.index = common.NewRuleIndex(f.entries, cfg)
 
-	if err := f.compileAll(compiler, cfg.RegexMode); err != nil {
+	if err := f.compileAll(compiler); err != nil {
 		return nil, err
 	}
-	if err := f.compileFBMD(compiler, cfg.RegexMode); err != nil {
+	if err := f.compileFBMD(compiler); err != nil {
 		return nil, err
 	}
 
 	return f, nil
 }
-
-// NewDefaultParserFactory is an alias for NewParserFactory kept for compatibility.
-func NewDefaultParserFactory() (*ParserFactory, error) { return NewParserFactory() }
 
 // NewParser creates a new Parser instance for parsing a single user agent.
 func (f *ParserFactory) NewParser(ua string, opts ...Option) *Parser {
@@ -68,7 +61,7 @@ func (f *ParserFactory) NewParser(ua string, opts ...Option) *Parser {
 	return p
 }
 
-func (f *ParserFactory) compileAll(compiler *common.RegexCompiler, regexMode common.RegexMode) error {
+func (f *ParserFactory) compileAll(compiler *common.RegexCompiler) error {
 	for _, e := range f.entries {
 		if e == nil {
 			continue
@@ -76,10 +69,6 @@ func (f *ParserFactory) compileAll(compiler *common.RegexCompiler, regexMode com
 		wrapped := common.WrapDeviceDetectorPattern(e.Regex)
 		re, err := compiler.CompileSubmatch(wrapped)
 		if err != nil {
-			// In Re2Only mode, skip patterns that can't compile
-			if regexMode == common.Re2Only {
-				continue
-			}
 			return fmt.Errorf("compiling brand regex (%s / %q): %w", e.Brand, e.Regex, err)
 		}
 		e.compiledBrand = re
@@ -92,10 +81,6 @@ func (f *ParserFactory) compileAll(compiler *common.RegexCompiler, regexMode com
 				w := common.WrapDeviceDetectorPattern(m.Regex)
 				mre, err := compiler.CompileSubmatch(w)
 				if err != nil {
-					// In Re2Only mode, skip model patterns that can't compile
-					if regexMode == common.Re2Only {
-						continue
-					}
 					return fmt.Errorf("compiling model regex (%s / %q): %w", e.Brand, m.Regex, err)
 				}
 				e.compiledModels[i] = mre
@@ -105,13 +90,10 @@ func (f *ParserFactory) compileAll(compiler *common.RegexCompiler, regexMode com
 	return nil
 }
 
-func (f *ParserFactory) compileFBMD(compiler *common.RegexCompiler, regexMode common.RegexMode) error {
+func (f *ParserFactory) compileFBMD(compiler *common.RegexCompiler) error {
 	wrapped := common.WrapDeviceDetectorPattern("FBMD/")
 	re, err := compiler.Compile(wrapped)
 	if err != nil {
-		if regexMode == common.Re2Only {
-			return fmt.Errorf("compiling FBMD precheck (RE2-only mode): %w", err)
-		}
 		return fmt.Errorf("compiling FBMD precheck: %w", err)
 	}
 	f.fbmd = re
@@ -151,12 +133,11 @@ func parseNotebooksYAMLOrdered(data []byte) ([]*Entry, error) {
 		}
 
 		out = append(out, &Entry{
-			Brand:    brand,
-			Regex:    tmp.Regex,
-			Device:   tmp.Device,
-			Model:    tmp.Model,
-			Models:   tmp.Models,
-			orderIdx: len(out),
+			Brand:  brand,
+			Regex:  tmp.Regex,
+			Device: tmp.Device,
+			Model:  tmp.Model,
+			Models: tmp.Models,
 		})
 	}
 
