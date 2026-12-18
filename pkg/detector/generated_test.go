@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/archbottle/dd2/pkg/common"
+	"github.com/d8a-tech/dd2/v2/pkg/common"
 	"github.com/stretchr/testify/require"
 )
 

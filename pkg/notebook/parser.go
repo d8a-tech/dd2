@@ -1,7 +1,7 @@
 package notebook
 
 import (
-	"github.com/archbottle/dd2/pkg/common"
+	"github.com/d8a-tech/dd2/v2/pkg/common"
 )
 
 // Parser parses a single user agent for notebook information.

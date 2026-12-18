@@ -3,7 +3,7 @@ package browser
 import (
 	"fmt"
 
-	"github.com/archbottle/dd2/regexes"
+	"github.com/d8a-tech/dd2/v2/regexes"
 	"gopkg.in/yaml.v3"
 )
 

@@ -4,7 +4,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/archbottle/dd2/pkg/clienthints"
+	"github.com/d8a-tech/dd2/v2/pkg/clienthints"
 )
 
 // Pre-compiled regexes for heuristics (compiled once at package init).

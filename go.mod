@@ -1,4 +1,4 @@
-module github.com/archbottle/dd2
+module github.com/d8a-tech/dd2/v2
 
 go 1.25.1
 

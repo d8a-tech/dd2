@@ -1,6 +1,6 @@
 package vendorfragment
 
-import "github.com/archbottle/dd2/pkg/common"
+import "github.com/d8a-tech/dd2/v2/pkg/common"
 
 // Parser parses a single user agent for vendor fragment information.
 // Created via ParserFactory.NewParser() - do not instantiate directly.

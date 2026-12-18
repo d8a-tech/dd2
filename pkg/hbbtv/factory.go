@@ -3,7 +3,7 @@ package hbbtv
 import (
 	"fmt"
 
-	"github.com/archbottle/dd2/pkg/common"
+	"github.com/d8a-tech/dd2/v2/pkg/common"
 )
 
 // ParserFactory holds pre-compiled matchers and creates Parser instances.

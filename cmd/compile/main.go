@@ -1,7 +1,7 @@
 // Command compile writes the matcher database for the rules embedded in the
 // dd2 version it is built from. Run it from a program that depends on dd2:
 //
-//	//go:generate go run github.com/archbottle/dd2/cmd/compile -o dd2matcher.bin
+//	//go:generate go run github.com/d8a-tech/dd2/v2/cmd/compile -o dd2matcher.bin
 //	//go:embed dd2matcher.bin
 //	var matcherDB []byte
 //	...
@@ -17,7 +17,7 @@ import (
 	"log"
 	"os"
 
-	"github.com/archbottle/dd2/pkg/detector"
+	"github.com/d8a-tech/dd2/v2/pkg/detector"
 )
 
 func main() {

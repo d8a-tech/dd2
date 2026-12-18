@@ -14,9 +14,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/archbottle/dd2/pkg/clienthints"
-	"github.com/archbottle/dd2/pkg/detector"
-	"github.com/archbottle/dd2/pkg/reporter"
+	"github.com/d8a-tech/dd2/v2/pkg/clienthints"
+	"github.com/d8a-tech/dd2/v2/pkg/detector"
+	"github.com/d8a-tech/dd2/v2/pkg/reporter"
 	"gopkg.in/yaml.v3"
 )
 

@@ -5,7 +5,7 @@ Go port of [Matomo Device Detector](https://github.com/matomo-org/device-detecto
 ## Usage
 
 ```sh
-go get github.com/archbottle/dd2/pkg/detector
+go get github.com/d8a-tech/dd2/v2/pkg/detector
 ```
 
 ```go
@@ -14,7 +14,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/archbottle/dd2/pkg/detector"
+	"github.com/d8a-tech/dd2/v2/pkg/detector"
 )
 
 func main() {
@@ -32,7 +32,7 @@ func main() {
 }
 ```
 
-Reuse the detector across requests. For HTTP Client Hints, use `dd.Parse(r.UserAgent(), clienthints.New(r.Header))` with `github.com/archbottle/dd2/pkg/clienthints`. For structured hints, use `clienthints.Factory(map[string]any{...})`.
+Reuse the detector across requests. For HTTP Client Hints, use `dd.Parse(r.UserAgent(), clienthints.New(r.Header))` with `github.com/d8a-tech/dd2/v2/pkg/clienthints`. For structured hints, use `clienthints.Factory(map[string]any{...})`.
 
 Rules are matched by a compiled matcher: a shared scan and bounded state machines filter candidates before Go's regexp engine or regexp2 verifies them. Some regexes compile on first use. Results are not cached.
 
@@ -47,7 +47,7 @@ The matcher needs a database built from the rules embedded in dd2. No binary shi
 Go cannot run a dependency's code while building your program, so to compile the database ahead of time, generate it in your module. `go run` uses the dd2 version from your `go.mod`, so the database always matches the library:
 
 ```go
-//go:generate go run github.com/archbottle/dd2/cmd/compile -o dd2matcher.bin
+//go:generate go run github.com/d8a-tech/dd2/v2/cmd/compile -o dd2matcher.bin
 //go:embed dd2matcher.bin
 var matcherDB []byte
 

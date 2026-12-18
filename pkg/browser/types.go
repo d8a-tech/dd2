@@ -1,7 +1,7 @@
 // Package browser implements the Browser client parser.
 package browser
 
-import "github.com/archbottle/dd2/pkg/common"
+import "github.com/d8a-tech/dd2/v2/pkg/common"
 
 // Entry represents a single browser definition from the YAML regex file.
 type Entry struct {

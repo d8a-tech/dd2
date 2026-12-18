@@ -6,7 +6,7 @@ import (
 	"io"
 	"time"
 
-	"github.com/archbottle/dd2/pkg/detector"
+	"github.com/d8a-tech/dd2/v2/pkg/detector"
 )
 
 // FieldDiff represents the comparison of a single field

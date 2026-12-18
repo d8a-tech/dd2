@@ -97,7 +97,7 @@ func pack(f *literalFilter, pattern func(int) string) *table {
 
 // ErrStaleDatabase means the database was compiled from rules other than
 // the ones in this build of dd2, e.g. by a different library version.
-var ErrStaleDatabase = errors.New("matcher database was compiled from different rules; recompile it with detector.CompileDatabase or go run github.com/archbottle/dd2/cmd/compile")
+var ErrStaleDatabase = errors.New("matcher database was compiled from different rules; recompile it with detector.CompileDatabase or go run github.com/d8a-tech/dd2/v2/cmd/compile")
 
 // Database contains one filter per large model group and one shared filter.
 // The digest includes rule order: an old database must never select new IDs.

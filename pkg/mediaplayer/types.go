@@ -1,7 +1,7 @@
 // Package mediaplayer implements the MediaPlayer client parser.
 package mediaplayer
 
-import "github.com/archbottle/dd2/pkg/common"
+import "github.com/d8a-tech/dd2/v2/pkg/common"
 
 // Entry represents a single media player definition from the YAML regex file.
 type Entry struct {

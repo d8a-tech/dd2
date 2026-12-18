@@ -1,6 +1,6 @@
 package carbrowser
 
-import "github.com/archbottle/dd2/pkg/common"
+import "github.com/d8a-tech/dd2/v2/pkg/common"
 
 // Match is the parsed device result for car browser detection.
 // Mirrors the PHP test fixtures expectation: {type, brand, model}.

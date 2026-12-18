@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"sync"
 
-	"github.com/archbottle/dd2/pkg/common"
+	"github.com/d8a-tech/dd2/v2/pkg/common"
 )
 
 // The compiled matcher (a shared Aho–Corasick scan and bounded DFAs that

@@ -3,9 +3,9 @@ package browser
 import (
 	"fmt"
 
-	"github.com/archbottle/dd2/pkg/clienthints"
-	"github.com/archbottle/dd2/pkg/common"
-	"github.com/archbottle/dd2/regexes"
+	"github.com/d8a-tech/dd2/v2/pkg/clienthints"
+	"github.com/d8a-tech/dd2/v2/pkg/common"
+	"github.com/d8a-tech/dd2/v2/regexes"
 	"gopkg.in/yaml.v3"
 )
 

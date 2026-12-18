@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/archbottle/dd2/pkg/common"
-	"github.com/archbottle/dd2/regexes"
+	"github.com/d8a-tech/dd2/v2/pkg/common"
+	"github.com/d8a-tech/dd2/v2/regexes"
 	"github.com/stretchr/testify/assert"
 	"gopkg.in/yaml.v3"
 )
