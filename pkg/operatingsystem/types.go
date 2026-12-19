@@ -10,7 +10,6 @@ type Entry struct {
 	Version  string    `yaml:"version"`
 	Versions []Version `yaml:"versions,omitempty"`
 
-	orderIdx int
 	compiled common.UniversalRegexSubmatch
 }
 
@@ -25,9 +24,6 @@ type Version struct {
 
 // GetRegex is used for keyword extraction / indexing.
 func (e *Entry) GetRegex() string { return e.Regex }
-
-// Order preserves YAML order for deterministic "first match wins" selection.
-func (e *Entry) Order() int { return e.orderIdx }
 
 // Match represents the result of a successful OS detection.
 // This matches the PHP return structure.

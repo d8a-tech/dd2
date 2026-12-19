@@ -61,11 +61,6 @@ func (p *Parser) ParseWithScan(scan *common.Scan) *Match {
 		return m
 	}
 
-	// Ensure index is only an optimization: fall back to a full scan if no match.
-	if p.factory.db != nil && p.factory.db.Index != nil && p.factory.db.Mode == common.Compatibility {
-		return matchFrom(p.factory.patterns)
-	}
-
 	return nil
 }
 

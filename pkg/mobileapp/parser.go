@@ -59,31 +59,6 @@ func (p *Parser) ParseWithScan(scan *common.Scan) *Match {
 		}
 	}
 
-	// Ensure index is only an optimization: fall back to a full scan if no match.
-	if p.factory.db != nil && p.factory.db.Index != nil && p.factory.db.Mode == common.Compatibility {
-		for _, e := range p.factory.patterns {
-			if e == nil || e.compiled == nil {
-				continue
-			}
-			matches, err := e.compiled.FindStringSubmatch(p.userAgent)
-			if err != nil || len(matches) == 0 {
-				continue
-			}
-
-			name := strings.TrimSpace(buildByMatch(e.Name, matches))
-			if name == "" {
-				return nil
-			}
-
-			version := buildVersion(e.Version, matches)
-			return &Match{
-				Type:    "mobile app",
-				Name:    name,
-				Version: version,
-			}
-		}
-	}
-
 	return nil
 }
 

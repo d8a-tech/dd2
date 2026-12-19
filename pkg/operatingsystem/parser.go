@@ -344,9 +344,6 @@ func (p *Parser) parseOsFromUserAgent(scan *common.Scan) *Match {
 	result := &Match{}
 
 	candidates := p.factory.db.Index.FileCandidates(p.userAgent, scan)
-	if p.factory.db.Mode == common.StrictIndex {
-		candidates = p.factory.db.CandidatesForScan(p.userAgent, scan)
-	}
 	var matchedEntry *Entry
 	var matches []string
 

@@ -10,7 +10,6 @@ type Entry struct {
 	Version string      `yaml:"version"`
 	Engine  *EngineSpec `yaml:"engine,omitempty"`
 
-	orderIdx int
 	compiled common.UniversalRegexSubmatch
 }
 
@@ -23,23 +22,16 @@ type EngineSpec struct {
 // GetRegex is used for keyword extraction / indexing.
 func (e *Entry) GetRegex() string { return e.Regex }
 
-// Order preserves YAML order for deterministic "first match wins" selection.
-func (e *Entry) Order() int { return e.orderIdx }
-
 // EngineEntry represents a single engine definition from browser_engine.yml.
 type EngineEntry struct {
 	Regex string `yaml:"regex"`
 	Name  string `yaml:"name"`
 
-	orderIdx int
 	compiled common.UniversalRegexSubmatch
 }
 
 // GetRegex is used for keyword extraction / indexing.
 func (e *EngineEntry) GetRegex() string { return e.Regex }
-
-// Order preserves YAML order for deterministic "first match wins" selection.
-func (e *EngineEntry) Order() int { return e.orderIdx }
 
 // Match represents the result of a successful browser detection.
 // This matches the PHP return structure.

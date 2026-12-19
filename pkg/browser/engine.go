@@ -45,10 +45,6 @@ func NewEngineParser(opts ...common.FactoryOption) (*EngineParser, error) {
 		return nil, fmt.Errorf("parsing engine regexes YAML: %w", err)
 	}
 
-	for i := range entries {
-		entries[i].orderIdx = i
-	}
-
 	p := &EngineParser{entries: entries}
 	p.patterns = make([]*EngineEntry, len(p.entries))
 	for i := range p.entries {
@@ -104,27 +100,6 @@ func (p *EngineParser) parseWithScan(ua string, scan *common.Scan) string {
 		for _, validEngine := range AvailableEngines {
 			if strings.EqualFold(name, validEngine) {
 				return validEngine
-			}
-		}
-	}
-
-	// Fallback scan in compatibility mode
-	if p.db != nil && p.db.Index != nil && p.db.Mode == common.Compatibility {
-		for _, e := range p.patterns {
-			if e == nil || e.compiled == nil {
-				continue
-			}
-
-			matches, err := e.compiled.FindStringSubmatch(ua)
-			if err != nil || len(matches) == 0 {
-				continue
-			}
-
-			name := buildByMatch(e.Name, matches)
-			for _, validEngine := range AvailableEngines {
-				if strings.EqualFold(name, validEngine) {
-					return validEngine
-				}
 			}
 		}
 	}

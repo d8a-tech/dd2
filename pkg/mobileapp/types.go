@@ -9,15 +9,11 @@ type Entry struct {
 	Name    string `yaml:"name"`
 	Version string `yaml:"version"`
 
-	orderIdx int
 	compiled common.UniversalRegexSubmatch
 }
 
 // GetRegex is used for keyword extraction / indexing.
 func (e *Entry) GetRegex() string { return e.Regex }
-
-// Order preserves YAML order for deterministic "first match wins" selection.
-func (e *Entry) Order() int { return e.orderIdx }
 
 // Match represents the result of a successful mobile app detection.
 // This matches the PHP return structure (type/name/version).

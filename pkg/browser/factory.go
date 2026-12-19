@@ -40,10 +40,6 @@ func NewParserFactory(opts ...common.FactoryOption) (*ParserFactory, error) {
 		return nil, fmt.Errorf("parsing browsers regexes YAML: %w", err)
 	}
 
-	for i := range entries {
-		entries[i].orderIdx = i
-	}
-
 	f := &ParserFactory{entries: entries}
 	f.patterns = make([]*Entry, len(f.entries))
 	for i := range f.entries {
@@ -82,11 +78,6 @@ func NewParserFactory(opts ...common.FactoryOption) (*ParserFactory, error) {
 	f.browserHints = browserHints
 
 	return f, nil
-}
-
-// NewDefaultParserFactory is an alias for NewParserFactory kept for compatibility.
-func NewDefaultParserFactory(opts ...common.FactoryOption) (*ParserFactory, error) {
-	return NewParserFactory(opts...)
 }
 
 // NewParser creates a new Parser instance for parsing a single user agent.
