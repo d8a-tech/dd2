@@ -2,7 +2,6 @@ package camera
 
 import (
 	"fmt"
-	"sort"
 
 	"github.com/d8a-tech/dd2/v2/pkg/common"
 	"github.com/d8a-tech/dd2/v2/regexes"
@@ -39,7 +38,6 @@ type brandPattern struct {
 	Model  string
 	Models []modelPattern
 
-	orderIdx int
 	compiled common.UniversalRegexSubmatch
 }
 
@@ -69,19 +67,16 @@ func NewParserFactory(opts ...common.FactoryOption) (*ParserFactory, error) {
 	}
 
 	cfg := common.ApplyFactoryOptions(opts)
-	compiler := common.NewRegexCompiler(cfg.RegexMode)
+	compiler := common.NewRegexCompiler(common.Auto)
 	f := &ParserFactory{patterns: patterns}
 	f.index = common.NewRuleIndex(f.patterns, cfg)
 
-	if err := f.compileAll(compiler, cfg.RegexMode); err != nil {
+	if err := f.compileAll(compiler); err != nil {
 		return nil, err
 	}
 
 	return f, nil
 }
-
-// NewDefaultParserFactory is an alias for NewParserFactory kept for compatibility.
-func NewDefaultParserFactory() (*ParserFactory, error) { return NewParserFactory() }
 
 // NewParser creates a new Parser instance for parsing a single user agent.
 func (f *ParserFactory) NewParser(ua string, opts ...Option) *Parser {
@@ -100,16 +95,7 @@ func (f *ParserFactory) Parse(ua string, opts ...Option) *Match {
 	return f.NewParser(ua, opts...).Parse()
 }
 
-func (f *ParserFactory) candidatesFor(ua string) []*brandPattern {
-	cands := f.index.FindCandidates(ua)
-	// Preserve YAML order (important for deterministic selection on overlaps).
-	sort.SliceStable(cands, func(i, j int) bool {
-		return cands[i].orderIdx < cands[j].orderIdx
-	})
-	return cands
-}
-
-func (f *ParserFactory) compileAll(compiler *common.RegexCompiler, regexMode common.RegexMode) error {
+func (f *ParserFactory) compileAll(compiler *common.RegexCompiler) error {
 	for _, bp := range f.patterns {
 		if bp == nil {
 			continue
@@ -118,10 +104,6 @@ func (f *ParserFactory) compileAll(compiler *common.RegexCompiler, regexMode com
 		wrapped := common.WrapDeviceDetectorPattern(bp.Regex)
 		re, err := compiler.CompileSubmatch(wrapped)
 		if err != nil {
-			// In Re2Only mode, skip patterns that can't compile
-			if regexMode == common.Re2Only {
-				continue
-			}
 			return fmt.Errorf("compiling brand pattern (%s): %w", bp.Brand, err)
 		}
 		bp.compiled = re
@@ -131,10 +113,6 @@ func (f *ParserFactory) compileAll(compiler *common.RegexCompiler, regexMode com
 			wrappedModel := common.WrapDeviceDetectorPattern(mp.Regex)
 			mre, err := compiler.CompileSubmatch(wrappedModel)
 			if err != nil {
-				// In Re2Only mode, skip model patterns that can't compile
-				if regexMode == common.Re2Only {
-					continue
-				}
 				return fmt.Errorf("compiling model pattern (%s / %s): %w", bp.Brand, mp.Regex, err)
 			}
 			mp.compiled = mre
@@ -171,11 +149,10 @@ func parseOrderedBrandPatterns(data []byte) ([]*brandPattern, error) {
 		}
 
 		bp := &brandPattern{
-			Brand:    brand,
-			Regex:    y.Regex,
-			Device:   y.Device,
-			Model:    y.Model,
-			orderIdx: len(out),
+			Brand:  brand,
+			Regex:  y.Regex,
+			Device: y.Device,
+			Model:  y.Model,
 		}
 
 		if len(y.Models) != 0 {

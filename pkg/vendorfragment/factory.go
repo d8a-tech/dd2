@@ -39,7 +39,7 @@ func NewParserFactory(opts ...common.FactoryOption) (*ParserFactory, error) {
 	}
 
 	cfg := common.ApplyFactoryOptions(opts)
-	compiler := common.NewRegexCompiler(cfg.RegexMode)
+	compiler := common.NewRegexCompiler(common.Auto)
 	f := &ParserFactory{
 		groups:   groups,
 		compiled: make(map[string]common.UniversalRegex),
@@ -52,7 +52,7 @@ func NewParserFactory(opts ...common.FactoryOption) (*ParserFactory, error) {
 		}
 	}
 	f.index = common.NewRuleIndex(rules, cfg)
-	if err := f.compileAll(compiler, cfg.RegexMode); err != nil {
+	if err := f.compileAll(compiler); err != nil {
 		return nil, err
 	}
 
@@ -72,7 +72,7 @@ func (f *ParserFactory) NewParser(ua string, opts ...Option) *Parser {
 }
 
 // compileAll pre-compiles all vendor fragment patterns.
-func (f *ParserFactory) compileAll(compiler *common.RegexCompiler, regexMode common.RegexMode) error {
+func (f *ParserFactory) compileAll(compiler *common.RegexCompiler) error {
 	for _, g := range f.groups {
 		for _, raw := range g.Regexes {
 			if _, ok := f.compiled[raw]; ok {
@@ -85,10 +85,6 @@ func (f *ParserFactory) compileAll(compiler *common.RegexCompiler, regexMode com
 			wrapped := common.WrapDeviceDetectorPattern(raw + `[^a-z0-9]+`)
 			re, err := compiler.Compile(wrapped)
 			if err != nil {
-				// In Re2Only mode, skip patterns that can't compile
-				if regexMode == common.Re2Only {
-					continue
-				}
 				return fmt.Errorf("compiling vendor fragment %q: %w", raw, err)
 			}
 			f.compiled[raw] = re

@@ -26,12 +26,8 @@ func (p *Parser) ParseWithScan(scan *common.Scan) *Match {
 	}
 
 	candidates := p.factory.patterns
-	usedIndex := false
-	if scan != nil && p.factory.index != nil {
-		candidates = p.factory.index.CompiledCandidates(p.userAgent, true, scan)
-	} else if p.factory.index != nil {
-		usedIndex = true
-		candidates = p.factory.candidatesFor(p.userAgent)
+	if p.factory.index != nil {
+		candidates = p.factory.index.FileCandidates(p.userAgent, scan)
 	}
 
 	for _, brand := range candidates {
@@ -81,55 +77,6 @@ func (p *Parser) ParseWithScan(scan *common.Scan) *Match {
 		}
 
 		return out
-	}
-
-	// If we used the index but found no match, fall back to the full scan to preserve correctness.
-	if usedIndex {
-		for _, brand := range p.factory.patterns {
-			if brand == nil || brand.compiled == nil {
-				continue
-			}
-
-			matches, err := brand.compiled.FindStringSubmatch(p.userAgent)
-			if err != nil || matches == nil {
-				continue
-			}
-
-			out := &Match{
-				Type:  brand.Device,
-				Brand: brand.Brand,
-				Model: "",
-			}
-
-			if brand.Model != "" {
-				out.Model = common.BuildModel(brand.Model, matches)
-			}
-
-			if len(brand.Models) != 0 {
-				for i := range brand.Models {
-					mp := &brand.Models[i]
-					if mp.compiled == nil {
-						continue
-					}
-					modelMatches, err := mp.compiled.FindStringSubmatch(p.userAgent)
-					if err != nil || modelMatches == nil {
-						continue
-					}
-
-					out.Model = common.BuildModel(mp.Model, modelMatches)
-					if mp.Brand != "" {
-						out.Brand = mp.Brand
-					}
-					if mp.Device != "" {
-						out.Type = mp.Device
-					}
-					return out
-				}
-				return out
-			}
-
-			return out
-		}
 	}
 
 	return nil

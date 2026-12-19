@@ -30,33 +30,22 @@ func NewParserFactory(opts ...common.FactoryOption) (*ParserFactory, error) {
 	}
 
 	cfg := common.ApplyFactoryOptions(opts)
-	compiler := common.NewRegexCompiler(cfg.RegexMode)
+	compiler := common.NewRegexCompiler(common.Auto)
 	f := &ParserFactory{entries: entries}
-	f.buildKeywordIndex()
-	f.index.Register(cfg.Shared)
+	patterns := make([]*Entry, len(entries))
+	for i := range entries {
+		patterns[i] = &entries[i]
+	}
+	f.index = common.NewRuleIndex(patterns, cfg)
 
-	if err := f.compileAll(compiler, cfg.RegexMode); err != nil {
+	if err := f.compileAll(compiler); err != nil {
 		return nil, err
 	}
 
 	return f, nil
 }
 
-// NewDefaultParserFactory is an alias for NewParserFactory kept for compatibility.
-func NewDefaultParserFactory() (*ParserFactory, error) { return NewParserFactory() }
-
-func (f *ParserFactory) buildKeywordIndex() {
-	if len(f.entries) == 0 {
-		return
-	}
-	patterns := make([]*Entry, len(f.entries))
-	for i := range f.entries {
-		patterns[i] = &f.entries[i]
-	}
-	f.index = common.NewPatternIndex(patterns)
-}
-
-func (f *ParserFactory) compileAll(compiler *common.RegexCompiler, regexMode common.RegexMode) error {
+func (f *ParserFactory) compileAll(compiler *common.RegexCompiler) error {
 	for i := range f.entries {
 		e := &f.entries[i]
 		if e.Regex == "" {
@@ -66,10 +55,6 @@ func (f *ParserFactory) compileAll(compiler *common.RegexCompiler, regexMode com
 		wrapped := common.WrapDeviceDetectorPattern(e.Regex)
 		re, err := compiler.CompileSubmatch(wrapped)
 		if err != nil {
-			// In Re2Only mode, skip patterns that can't compile
-			if regexMode == common.Re2Only {
-				continue
-			}
 			return fmt.Errorf("compiling feed reader pattern (%s): %w", e.Name, err)
 		}
 		e.compiled = re
