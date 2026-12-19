@@ -39,7 +39,7 @@ func NewParserFactory(opts ...common.FactoryOption) (*ParserFactory, error) {
 	}
 
 	cfg := common.ApplyFactoryOptions(opts)
-	compiler := common.NewRegexCompiler(common.Auto)
+	compiler := common.NewRegexCompiler()
 	f := &ParserFactory{
 		groups:   groups,
 		compiled: make(map[string]common.UniversalRegex),

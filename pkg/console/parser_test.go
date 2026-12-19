@@ -61,7 +61,7 @@ func TestParse(t *testing.T) {
 			p := factory.NewParser(tc.UserAgent)
 			got := p.Parse()
 			if got == nil {
-				candidates := common.CandidatesForScan(factory.entries, factory.index, tc.UserAgent, common.CompiledCompatibility, nil)
+				candidates := common.CandidatesForScan(factory.entries, factory.index, tc.UserAgent, nil)
 				brands := make([]string, 0, len(candidates))
 				for _, c := range candidates {
 					if c != nil {

@@ -67,7 +67,7 @@ func NewParserFactory(opts ...common.FactoryOption) (*ParserFactory, error) {
 	}
 
 	cfg := common.ApplyFactoryOptions(opts)
-	compiler := common.NewRegexCompiler(common.Auto)
+	compiler := common.NewRegexCompiler()
 	f := &ParserFactory{patterns: patterns}
 	f.index = common.NewRuleIndex(f.patterns, cfg)
 

@@ -62,7 +62,7 @@ func TestParse(t *testing.T) {
 			got := factory.Parse(tc.UserAgent)
 			if got == nil {
 				// Show what the parser would consider as candidates (order-preserving, compiled candidates).
-				cands := common.CandidatesForScan(factory.patterns, factory.index, tc.UserAgent, common.CompiledCompatibility, nil)
+				cands := common.CandidatesForScan(factory.patterns, factory.index, tc.UserAgent, nil)
 				names := make([]string, 0, len(cands))
 				for _, c := range cands {
 					if c != nil {

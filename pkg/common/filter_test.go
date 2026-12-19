@@ -12,8 +12,8 @@ func (r testRule) GetRegex() string { return string(r) }
 
 func TestSharedScan(t *testing.T) {
 	m := new(SharedMatcher)
-	a := NewPatternIndex([]testRule{"Chrome", "Firefox"})
-	b := NewPatternIndex([]testRule{"Pixel", "Chrome", "Safari"})
+	a := NewRuleIndex([]testRule{"Chrome", "Firefox"}, FactoryConfig{})
+	b := NewRuleIndex([]testRule{"Pixel", "Chrome", "Safari"}, FactoryConfig{})
 	a.Register(m)
 	b.Register(m)
 	m.Build()

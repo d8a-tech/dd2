@@ -14,7 +14,7 @@ type ParserFactory struct {
 
 // NewParserFactory creates a factory with all regexes compiled once.
 func NewParserFactory(_ ...common.FactoryOption) (*ParserFactory, error) {
-	compiler := common.NewRegexCompiler(common.Auto)
+	compiler := common.NewRegexCompiler()
 
 	// PHP: '[a-z]+[ _]Shell[ _]\w{6}|tclwebkit(\d+[.\d]*)'
 	raw := `[a-z]+[ _]Shell[ _]\w{6}|tclwebkit(\d+[.\d]*)`

@@ -16,7 +16,7 @@ func TestFileOrderWinsOverKeywordHit(t *testing.T) {
 	cfg := common.ApplyFactoryOptions(nil)
 	f := &ParserFactory{patterns: patterns}
 	f.index = common.NewRuleIndex(patterns, cfg)
-	if err := f.compileAll(common.NewRegexCompiler(common.Auto)); err != nil {
+	if err := f.compileAll(common.NewRegexCompiler()); err != nil {
 		t.Fatal(err)
 	}
 

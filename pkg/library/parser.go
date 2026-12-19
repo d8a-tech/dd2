@@ -51,7 +51,7 @@ func (p *Parser) ParseWithScan(scan *common.Scan) *Match {
 		return nil
 	}
 
-	candidates := common.CandidatesForScan(p.factory.patterns, p.factory.index, p.userAgent, common.CompiledCompatibility, scan)
+	candidates := common.CandidatesForScan(p.factory.patterns, p.factory.index, p.userAgent, scan)
 	if m := matchFrom(candidates); m != nil {
 		return m
 	}

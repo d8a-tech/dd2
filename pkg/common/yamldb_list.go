@@ -13,7 +13,7 @@ type YAMLListDB[T Pattern] struct {
 // The compile callback may set compiled regex fields on the entry.
 func NewYAMLListDB[T Pattern](patterns []T, compile func(T, *RegexCompiler) error, opts ...FactoryOption) (*YAMLListDB[T], error) {
 	cfg := ApplyFactoryOptions(opts)
-	compiler := NewRegexCompiler(cfg.RegexMode)
+	compiler := NewRegexCompiler()
 	db := &YAMLListDB[T]{
 		Patterns: patterns,
 	}
@@ -39,5 +39,5 @@ func (db *YAMLListDB[T]) CandidatesForScan(ua string, scan *Scan) []T {
 	if db == nil {
 		return nil
 	}
-	return CandidatesForScan(db.Patterns, db.Index, ua, CompiledCompatibility, scan)
+	return CandidatesForScan(db.Patterns, db.Index, ua, scan)
 }

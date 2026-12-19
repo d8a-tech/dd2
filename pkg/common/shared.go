@@ -140,25 +140,3 @@ func (s *Scan) candidates(ua string, offset, n int) bitset {
 	}
 	return s.matcher.filter.verify(hits, offset, in.lower, in.ascii, in.starts)
 }
-
-// UnorderedCandidates preserves FindCandidates' keyword-length and position
-// precedence, with full fallback only when there were no keyword hits.
-func (idx *PatternIndex[T]) UnorderedCandidates(ua string, scan *Scan) []T {
-	if scan == nil || scan.matcher != idx.shared {
-		if out := idx.FindCandidates(ua); len(out) > 0 {
-			return out
-		}
-		return idx.allPatterns
-	}
-	hits := scan.candidates(ua, idx.offset, len(idx.allPatterns))
-	for _, w := range hits {
-		if w&^even != 0 {
-			out := idx.ordered(hits, false)
-			if len(out) > 1 {
-				return idx.FindCandidates(ua)
-			}
-			return out
-		}
-	}
-	return idx.ordered(hits, true)
-}

@@ -16,7 +16,7 @@ type ParserFactory struct {
 
 // NewParserFactory creates a factory with all regexes compiled once.
 func NewParserFactory(_ ...common.FactoryOption) (*ParserFactory, error) {
-	compiler := common.NewRegexCompiler(common.Auto)
+	compiler := common.NewRegexCompiler()
 
 	// PHP: (?:HbbTV|SmartTvA)/([1-9]{1}(?:\.[0-9]{1}){1,2})
 	raw := `(?:HbbTV|SmartTvA)/([1-9]{1}(?:\.[0-9]{1}){1,2})`
