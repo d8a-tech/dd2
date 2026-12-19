@@ -609,6 +609,9 @@ func findPHPSrcForGoYAML(root, goRel string, phpIdx *phpIndex) (phpRel string, o
 		parts := strings.Split(goRel, "/")
 		if len(parts) >= 4 {
 			parser := parts[1]
+			if parser == "internal" && len(parts) >= 5 {
+				parser = parts[2]
+			}
 			file := parts[len(parts)-1]
 
 			var want string

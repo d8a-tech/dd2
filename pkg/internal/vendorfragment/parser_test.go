@@ -17,7 +17,6 @@ type fixture struct {
 	Vendor    string `yaml:"vendor"`
 }
 
-
 func getFixturesPath() string {
 	_, filename, _, ok := runtime.Caller(0)
 	if !ok {

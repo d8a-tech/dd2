@@ -12,7 +12,6 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-
 // getFixturesPath returns the path to the fixtures file.
 func getFixturesPath() string {
 	_, filename, _, ok := runtime.Caller(0)

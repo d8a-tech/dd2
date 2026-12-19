@@ -3,46 +3,46 @@ version: 1
 generated_at: 2026-01-28T22:45:56.523738356Z
 mappings:
     - from: php/Tests/fixtures/bots.yml
-      to: pkg/bots/fixtures/bots.yml
+      to: pkg/internal/bots/fixtures/bots.yml
       sha256: 0d134f7c15fc294f993c294a8f1d0b9d5df54498dd61aff9743d366222ddd6b8
     - from: php/Tests/Parser/Client/fixtures/browser.yml
-      to: pkg/browser/fixtures/browser.yml
+      to: pkg/internal/browser/fixtures/browser.yml
       sha256: 66cd450ca9fb320282b785a13cc2b86760f19d126127e682fb3d3ca655e6bacc
     - from: php/Tests/Parser/Device/fixtures/camera.yml
-      to: pkg/camera/fixtures/camera.yml
+      to: pkg/internal/camera/fixtures/camera.yml
       sha256: bd3c48dd21ed15a8544aa3869e122ded4e383ddfed7ec8583bbf76e58e596882
     - from: php/Tests/Parser/Device/fixtures/car_browser.yml
-      to: pkg/carbrowser/fixtures/car_browser.yml
+      to: pkg/internal/carbrowser/fixtures/car_browser.yml
       sha256: 879affee92a280129437a917ac76c10cb4c237b89913ee6cb45edceda8f8e0bf
     - from: php/Tests/Parser/Device/fixtures/console.yml
-      to: pkg/console/fixtures/console.yml
+      to: pkg/internal/console/fixtures/console.yml
       sha256: e8303b0a0a4fefa8646d9cd8c3b77a9320df83a0f1c70a22bb67d893ef54f24f
     - from: php/Tests/Parser/fixtures/type-methods.yml
       to: pkg/detector/fixtures/type-methods.yml
       sha256: 92c183ec8175de3e2aa1b93fc98bc6cfab4665064e2ba91a6a1d1e83dbc816b5
     - from: php/Tests/Parser/Client/fixtures/feed_reader.yml
-      to: pkg/feedreader/fixtures/feed_reader.yml
+      to: pkg/internal/feedreader/fixtures/feed_reader.yml
       sha256: a6f7dff4630c39c76dcde0c672ca23b450ded309185b86f0fceb7a21bb811f08
     - from: php/Tests/Parser/Client/fixtures/library.yml
-      to: pkg/library/fixtures/library.yml
+      to: pkg/internal/library/fixtures/library.yml
       sha256: 77a5e711b82c1c0b5b293c3bda3a55932cead5c9cc3cbf0f5beab7cec96d9aa3
     - from: php/Tests/Parser/Client/fixtures/mediaplayer.yml
-      to: pkg/mediaplayer/fixtures/mediaplayer.yml
+      to: pkg/internal/mediaplayer/fixtures/mediaplayer.yml
       sha256: 17aed37805478ec57defc3a34d5e073af37713ab146d0281acb756ef33e04ff3
     - from: php/Tests/Parser/Client/fixtures/mobile_app.yml
-      to: pkg/mobileapp/fixtures/mobile_app.yml
+      to: pkg/internal/mobileapp/fixtures/mobile_app.yml
       sha256: cca9d5bd17c1dfde29eab50ca493dff45ac4deb368ed109c003a2ad7afb00869
     - from: php/Tests/Parser/Device/fixtures/notebook.yml
-      to: pkg/notebook/fixtures/notebook.yml
+      to: pkg/internal/notebook/fixtures/notebook.yml
       sha256: c65d0837c8a8d682412101fba535cd3d4b61dfdedacf902b589aa7941959a996
     - from: php/Tests/Parser/fixtures/oss.yml
-      to: pkg/operatingsystem/fixtures/oss.yml
+      to: pkg/internal/operatingsystem/fixtures/oss.yml
       sha256: 401708ba692d410502a69e4b52eb44b83d0a1cf338225f6c759e3ab037b0cff4
     - from: php/Tests/Parser/Client/fixtures/pim.yml
-      to: pkg/pim/fixtures/pim.yml
+      to: pkg/internal/pim/fixtures/pim.yml
       sha256: 5514fb45b2c459a8c9a671395542ef1ff3cbbcb6f4ee629874930c786020fece
     - from: php/Tests/Parser/fixtures/vendorfragments.yml
-      to: pkg/vendorfragment/fixtures/vendorfragments.yml
+      to: pkg/internal/vendorfragment/fixtures/vendorfragments.yml
       sha256: d167f795efa483a402318aaa31f45f2b0700859dfae8e160565b8709936b3a69
     - from: php/regexes/bots.yml
       to: regexes/bots.yml
