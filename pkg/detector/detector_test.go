@@ -9,9 +9,9 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/d8a-tech/dd2/v2/pkg/bots"
 	"github.com/d8a-tech/dd2/v2/pkg/clienthints"
 	"github.com/d8a-tech/dd2/v2/pkg/common"
+	"github.com/d8a-tech/dd2/v2/pkg/internal/bots"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gopkg.in/yaml.v3"

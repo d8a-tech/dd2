@@ -12,22 +12,22 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/d8a-tech/dd2/v2/pkg/bots"
-	"github.com/d8a-tech/dd2/v2/pkg/browser"
-	"github.com/d8a-tech/dd2/v2/pkg/camera"
-	"github.com/d8a-tech/dd2/v2/pkg/carbrowser"
 	"github.com/d8a-tech/dd2/v2/pkg/clienthints"
 	"github.com/d8a-tech/dd2/v2/pkg/common"
-	"github.com/d8a-tech/dd2/v2/pkg/console"
 	"github.com/d8a-tech/dd2/v2/pkg/detector"
-	"github.com/d8a-tech/dd2/v2/pkg/feedreader"
-	"github.com/d8a-tech/dd2/v2/pkg/library"
-	"github.com/d8a-tech/dd2/v2/pkg/mediaplayer"
-	"github.com/d8a-tech/dd2/v2/pkg/mobileapp"
-	"github.com/d8a-tech/dd2/v2/pkg/notebook"
-	"github.com/d8a-tech/dd2/v2/pkg/operatingsystem"
-	"github.com/d8a-tech/dd2/v2/pkg/pim"
-	"github.com/d8a-tech/dd2/v2/pkg/vendorfragment"
+	"github.com/d8a-tech/dd2/v2/pkg/internal/bots"
+	"github.com/d8a-tech/dd2/v2/pkg/internal/browser"
+	"github.com/d8a-tech/dd2/v2/pkg/internal/camera"
+	"github.com/d8a-tech/dd2/v2/pkg/internal/carbrowser"
+	"github.com/d8a-tech/dd2/v2/pkg/internal/console"
+	"github.com/d8a-tech/dd2/v2/pkg/internal/feedreader"
+	"github.com/d8a-tech/dd2/v2/pkg/internal/library"
+	"github.com/d8a-tech/dd2/v2/pkg/internal/mediaplayer"
+	"github.com/d8a-tech/dd2/v2/pkg/internal/mobileapp"
+	"github.com/d8a-tech/dd2/v2/pkg/internal/notebook"
+	"github.com/d8a-tech/dd2/v2/pkg/internal/operatingsystem"
+	"github.com/d8a-tech/dd2/v2/pkg/internal/pim"
+	"github.com/d8a-tech/dd2/v2/pkg/internal/vendorfragment"
 	"gopkg.in/yaml.v3"
 )
 
@@ -146,7 +146,7 @@ func CollectBrowserResults() (ParserResult, error) {
 	}
 
 	// Load fixtures
-	data, err := os.ReadFile(filepath.Join(baseDir, "browser", "fixtures", "browser.yml"))
+	data, err := os.ReadFile(filepath.Join(baseDir, "internal", "browser", "fixtures", "browser.yml"))
 	if err != nil {
 		return result, err
 	}
@@ -224,7 +224,7 @@ func CollectOSResults() (ParserResult, error) {
 		return result, err
 	}
 
-	data, err := os.ReadFile(filepath.Join(baseDir, "operatingsystem", "fixtures", "oss.yml"))
+	data, err := os.ReadFile(filepath.Join(baseDir, "internal", "operatingsystem", "fixtures", "oss.yml"))
 	if err != nil {
 		return result, err
 	}
@@ -303,7 +303,7 @@ func CollectCameraResults() (ParserResult, error) {
 		return result, err
 	}
 
-	data, err := os.ReadFile(filepath.Join(baseDir, "camera", "fixtures", "camera.yml"))
+	data, err := os.ReadFile(filepath.Join(baseDir, "internal", "camera", "fixtures", "camera.yml"))
 	if err != nil {
 		return result, err
 	}
@@ -352,7 +352,7 @@ func CollectConsoleResults() (ParserResult, error) {
 		return result, err
 	}
 
-	data, err := os.ReadFile(filepath.Join(baseDir, "console", "fixtures", "console.yml"))
+	data, err := os.ReadFile(filepath.Join(baseDir, "internal", "console", "fixtures", "console.yml"))
 	if err != nil {
 		return result, err
 	}
@@ -402,7 +402,7 @@ func CollectCarBrowserResults() (ParserResult, error) {
 		return result, err
 	}
 
-	data, err := os.ReadFile(filepath.Join(baseDir, "carbrowser", "fixtures", "car_browser.yml"))
+	data, err := os.ReadFile(filepath.Join(baseDir, "internal", "carbrowser", "fixtures", "car_browser.yml"))
 	if err != nil {
 		return result, err
 	}
@@ -452,7 +452,7 @@ func CollectNotebookResults() (ParserResult, error) {
 		return result, err
 	}
 
-	data, err := os.ReadFile(filepath.Join(baseDir, "notebook", "fixtures", "notebook.yml"))
+	data, err := os.ReadFile(filepath.Join(baseDir, "internal", "notebook", "fixtures", "notebook.yml"))
 	if err != nil {
 		return result, err
 	}
@@ -515,7 +515,7 @@ func CollectFeedReaderResults() (ParserResult, error) {
 		return result, err
 	}
 
-	data, err := os.ReadFile(filepath.Join(baseDir, "feedreader", "fixtures", "feed_reader.yml"))
+	data, err := os.ReadFile(filepath.Join(baseDir, "internal", "feedreader", "fixtures", "feed_reader.yml"))
 	if err != nil {
 		return result, err
 	}
@@ -564,7 +564,7 @@ func CollectMobileAppResults() (ParserResult, error) {
 		return result, err
 	}
 
-	data, err := os.ReadFile(filepath.Join(baseDir, "mobileapp", "fixtures", "mobile_app.yml"))
+	data, err := os.ReadFile(filepath.Join(baseDir, "internal", "mobileapp", "fixtures", "mobile_app.yml"))
 	if err != nil {
 		return result, err
 	}
@@ -613,7 +613,7 @@ func CollectMediaPlayerResults() (ParserResult, error) {
 		return result, err
 	}
 
-	data, err := os.ReadFile(filepath.Join(baseDir, "mediaplayer", "fixtures", "mediaplayer.yml"))
+	data, err := os.ReadFile(filepath.Join(baseDir, "internal", "mediaplayer", "fixtures", "mediaplayer.yml"))
 	if err != nil {
 		return result, err
 	}
@@ -662,7 +662,7 @@ func CollectPIMResults() (ParserResult, error) {
 		return result, err
 	}
 
-	data, err := os.ReadFile(filepath.Join(baseDir, "pim", "fixtures", "pim.yml"))
+	data, err := os.ReadFile(filepath.Join(baseDir, "internal", "pim", "fixtures", "pim.yml"))
 	if err != nil {
 		return result, err
 	}
@@ -711,7 +711,7 @@ func CollectLibraryResults() (ParserResult, error) {
 		return result, err
 	}
 
-	data, err := os.ReadFile(filepath.Join(baseDir, "library", "fixtures", "library.yml"))
+	data, err := os.ReadFile(filepath.Join(baseDir, "internal", "library", "fixtures", "library.yml"))
 	if err != nil {
 		return result, err
 	}
@@ -769,7 +769,7 @@ func CollectVendorFragmentResults() (ParserResult, error) {
 		return result, err
 	}
 
-	data, err := os.ReadFile(filepath.Join(baseDir, "vendorfragment", "fixtures", "vendorfragments.yml"))
+	data, err := os.ReadFile(filepath.Join(baseDir, "internal", "vendorfragment", "fixtures", "vendorfragments.yml"))
 	if err != nil {
 		return result, err
 	}
@@ -832,7 +832,7 @@ func CollectBotResults() (ParserResult, error) {
 		return result, err
 	}
 
-	data, err := os.ReadFile(filepath.Join(baseDir, "bots", "fixtures", "bots.yml"))
+	data, err := os.ReadFile(filepath.Join(baseDir, "internal", "bots", "fixtures", "bots.yml"))
 	if err != nil {
 		return result, err
 	}

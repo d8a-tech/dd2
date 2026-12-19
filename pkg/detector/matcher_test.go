@@ -50,7 +50,7 @@ func BenchmarkUncached(b *testing.B) {
 				})
 			}
 			b.Run("corpus", func(b *testing.B) {
-				inputs := corpus(b, "../*/fixtures/*.yml")
+				inputs := corpus(b, "../internal/*/fixtures/*.yml", "fixtures/*.yml")
 				for _, s := range inputs {
 					d.Parse(s.ua, s.hints)
 				}
@@ -114,10 +114,14 @@ func BenchmarkDetectorStartup(b *testing.B) {
 	}
 }
 
-func corpus(t testing.TB, glob string) []sample {
+func corpus(t testing.TB, globs ...string) []sample {
 	out := append([]sample(nil), samples...)
-	files, err := filepath.Glob(glob)
-	require.NoError(t, err)
+	var files []string
+	for _, glob := range globs {
+		matched, err := filepath.Glob(glob)
+		require.NoError(t, err)
+		files = append(files, matched...)
+	}
 	require.NotEmpty(t, files)
 	for _, path := range files {
 		data, err := os.ReadFile(path)

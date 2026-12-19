@@ -36,8 +36,8 @@ type linearRegex struct {
 }
 
 func (c FactoryConfig) CompileRule(raw string) (UniversalRegexSubmatch, error) {
-	if c.RegexMode != Auto || c.Shared == nil || c.Shared.Database == nil || !c.Shared.Database.loading {
-		return NewRegexCompiler(c.RegexMode).CompileSubmatch(WrapDeviceDetectorPattern(raw))
+	if c.Shared == nil || c.Shared.Database == nil || !c.Shared.Database.loading {
+		return NewRegexCompiler().CompileSubmatch(WrapDeviceDetectorPattern(raw))
 	}
 	fallback := &deferredRegex{raw: raw}
 	literal, version, hasCapture := strings.Cut(raw, "(")

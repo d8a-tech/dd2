@@ -14,7 +14,7 @@ func TestGeneratedFilter(t *testing.T) {
 	builder := new(Database)
 	build := func(db *Database, rules []testRule) (*SharedMatcher, *PatternIndex[testRule], error) {
 		m := &SharedMatcher{Database: db}
-		idx := NewPatternIndex(rules)
+		idx := NewRuleIndex(rules, FactoryConfig{})
 		idx.Register(m)
 		return m, idx, m.Build()
 	}

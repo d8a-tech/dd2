@@ -112,14 +112,12 @@ func WrapDeviceDetectorPattern(pattern string) string {
 	return `(?:^|[^A-Z0-9_-]|[^A-Z0-9-]_|sprd-|MZ-)(?:` + pattern + `)`
 }
 
-// RegexCompiler provides regex compilation with configurable engine selection.
-type RegexCompiler struct {
-	mode RegexMode
-}
+// RegexCompiler compiles with RE2 first and falls back to regexp2 for PCRE features.
+type RegexCompiler struct{}
 
-// NewRegexCompiler creates a compiler with the specified regex mode.
-func NewRegexCompiler(mode RegexMode) *RegexCompiler {
-	return &RegexCompiler{mode: mode}
+// NewRegexCompiler creates a regex compiler.
+func NewRegexCompiler() *RegexCompiler {
+	return &RegexCompiler{}
 }
 
 // Compile attempts to compile a pattern using the configured engine policy.
@@ -129,11 +127,6 @@ func (rc *RegexCompiler) Compile(wrappedPattern string) (UniversalRegex, error) 
 	re, err := regexp.Compile("(?i)" + wrappedPattern)
 	if err == nil {
 		return NewRE2Regex(re), nil
-	}
-
-	// If RE2-only mode, don't fall back to regexp2
-	if rc.mode == Re2Only {
-		return nil, err
 	}
 
 	// Fall back to regexp2 for PCRE-like features
@@ -150,11 +143,6 @@ func (rc *RegexCompiler) CompileSubmatch(wrappedPattern string) (UniversalRegexS
 	re, err := regexp.Compile("(?i)" + wrappedPattern)
 	if err == nil {
 		return re2Regex{re: re}, nil
-	}
-
-	// If RE2-only mode, don't fall back to regexp2
-	if rc.mode == Re2Only {
-		return nil, err
 	}
 
 	// Fall back to regexp2 for PCRE-like features
