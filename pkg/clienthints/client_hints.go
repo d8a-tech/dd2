@@ -31,7 +31,7 @@ type BrandVersion struct {
 // 1. Standard HTTP headers: sec-ch-ua, sec-ch-ua-mobile, etc.
 // 2. PHP $_SERVER style: HTTP_SEC_CH_UA, HTTP_SEC_CH_UA_MOBILE, etc.
 // 3. JavaScript navigator.userAgentData API format:
-//   - fullVersionList: []map[string]string{{"brand": "...", "version": "..."}, ...}
+//   - brands, fullVersionList: []map[string]string{{"brand": "...", "version": "..."}, ...}
 //   - mobile: bool
 //   - platform: string
 //   - platformVersion: string
@@ -88,9 +88,9 @@ func Factory(headers map[string]interface{}) *ClientHints {
 				ch.platformVersion = strings.Trim(s, "\"")
 			}
 
-		case "http-sec-ch-ua", "sec-ch-ua", "http-sec-ch-ua-full-version-list", "sec-ch-ua-full-version-list", "fullversionlist":
-			// If fullVersionList is already set (by full-version-list header), don't overwrite with sec-ch-ua
-			if len(ch.fullVersionList) > 0 && (lowerName == "http-sec-ch-ua" || lowerName == "sec-ch-ua") {
+		case "brands", "http-sec-ch-ua", "sec-ch-ua", "http-sec-ch-ua-full-version-list", "sec-ch-ua-full-version-list", "fullversionlist":
+			// If fullVersionList is already set (by full-version-list header), don't overwrite with sec-ch-ua or brands
+			if len(ch.fullVersionList) > 0 && (lowerName == "brands" || lowerName == "http-sec-ch-ua" || lowerName == "sec-ch-ua") {
 				continue
 			}
 

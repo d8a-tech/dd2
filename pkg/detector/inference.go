@@ -23,7 +23,7 @@ var (
 	operaTV         = fragment(`Opera TV Store| OMI/`)
 	tvFragment      = fragment(`Andr0id|(?:Android(?: UHD)?|Google) TV|\(lite\) TV|BRAVIA|Firebolt| TV$`)
 	smartTV         = fragment(`SmartTV|Tizen.+ TV .+$|\(TV;`)
-	desktopFragment = fragment(`Desktop(?: (x(?:32|64)|WOW64))?;`)
+	desktopFragment = fragment(`(?:Desktop|PC)(?: (x(?:32|64)|WOW64))?;`)
 )
 
 // applyHeuristics follows DeviceDetector::parseDevice after the first matching parser.
@@ -48,6 +48,9 @@ func (d *DeviceDetector) applyHeuristics(r *ParseResult, ua string, scan *common
 		if r.brand == "Apple" {
 			r.device, r.brand, r.model = DeviceTypeUnknown, "", ""
 		}
+	}
+	if r.brand == "" && os == "ThinOS" {
+		r.brand = "Dell"
 	}
 	lower := scan.Lower(ua)
 	if r.device == DeviceTypeUnknown && strings.Contains(lower, "vr") && vrFragment.MatchString(ua) {
@@ -100,10 +103,19 @@ func (d *DeviceDetector) applyHeuristics(r *ParseResult, ua string, scan *common
 	if os == "Coolita OS" {
 		r.device, r.brand = DeviceTypeTV, "coocaa"
 	}
+	if os == "VIDAA" {
+		r.device = DeviceTypeTV
+	}
+	if r.device == DeviceTypeUnknown && os == "iOS" && common.CompareVersions(version, "13.0") >= 0 {
+		r.device = DeviceTypePhablet
+		if r.model == "" {
+			r.model = "iPhone"
+		}
+	}
 	if (strings.Contains(lower, "opera tv") || strings.Contains(lower, " omi/")) && operaTV.MatchString(ua) {
 		r.device = DeviceTypeTV
 	}
-	if r.device != DeviceTypeTV && r.device != DeviceTypePeripheral && (strings.Contains(lower, " tv") || strings.Contains(lower, "andr0id") || strings.Contains(lower, "bravia") || strings.Contains(lower, "firebolt")) && tvFragment.MatchString(ua) {
+	if r.device != DeviceTypeTV && r.device != DeviceTypeWearable && r.device != DeviceTypePeripheral && (strings.Contains(lower, " tv") || strings.Contains(lower, "andr0id") || strings.Contains(lower, "bravia") || strings.Contains(lower, "firebolt")) && tvFragment.MatchString(ua) {
 		r.device = DeviceTypeTV
 	}
 	if r.device == DeviceTypeUnknown && smartTV.MatchString(ua) {
@@ -111,11 +123,11 @@ func (d *DeviceDetector) applyHeuristics(r *ParseResult, ua string, scan *common
 	}
 	if r.client != nil {
 		switch r.client.Name {
-		case "Kylo", "Espial TV Browser", "LUJO TV Browser", "LogicUI TV Browser", "Open TV Browser", "Seraphic Sraf", "Opera Devices", "Crow Browser", "Vewd Browser", "TiviMate", "Quick Search TV", "QJY TV Browser", "TV Bro", "Redline":
+		case "Kylo", "Espial TV Browser", "LUJO TV Browser", "LogicUI TV Browser", "Open TV Browser", "Seraphic Sraf", "Opera Devices", "Crow Browser", "Vewd Browser", "TiviMate", "Quick Search TV", "QJY TV Browser", "TV Bro", "Redline", "Odin":
 			r.device = DeviceTypeTV
 		}
 	}
-	if strings.Contains(ua, "Desktop") && desktopFragment.MatchString(ua) || r.device == DeviceTypeUnknown && r.IsDesktop() {
+	if (strings.Contains(lower, "desktop") || strings.Contains(lower, "pc")) && desktopFragment.MatchString(ua) || r.device == DeviceTypeUnknown && r.IsDesktop() {
 		r.device = DeviceTypeDesktop
 	}
 }

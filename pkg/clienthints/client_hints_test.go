@@ -261,3 +261,18 @@ func TestNilValues(t *testing.T) {
 	assert.Equal(t, "", ch.GetOperatingSystem())
 	assert.False(t, ch.IsMobile())
 }
+
+// TestBrands covers the low-entropy brands of navigator.userAgentData, which
+// must not replace the full version list in any map iteration order.
+func TestBrands(t *testing.T) {
+	brands := []any{map[string]any{"brand": "Chromium", "version": "123"}}
+	full := []any{map[string]any{"brand": "Chromium", "version": "123.0.6312.99"}}
+	for range 20 {
+		if got := Factory(map[string]any{"brands": brands}).GetBrandList()["Chromium"]; got != "123" {
+			t.Fatalf("brands: got %q", got)
+		}
+		if got := Factory(map[string]any{"brands": brands, "fullVersionList": full}).GetBrandList()["Chromium"]; got != "123.0.6312.99" {
+			t.Fatalf("fullVersionList: got %q", got)
+		}
+	}
+}

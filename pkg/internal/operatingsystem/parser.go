@@ -8,6 +8,7 @@ import (
 
 	"github.com/d8a-tech/dd2/v2/pkg/clienthints"
 	"github.com/d8a-tech/dd2/v2/pkg/common"
+	"github.com/d8a-tech/dd2/v2/pkg/internal/mobile"
 )
 
 // Pre-compiled regex patterns for platform detection
@@ -26,16 +27,6 @@ var (
 	x64PatternOnce   sync.Once
 	x86Pattern       *regexp.Regexp
 	x86PatternOnce   sync.Once
-
-	// Patterns for restoreUserAgentFromClientHints
-	androidHintsFragmentPattern     *regexp.Regexp
-	androidHintsFragmentPatternOnce sync.Once
-	androidReplacePattern           *regexp.Regexp
-	androidReplacePatternOnce       sync.Once
-	desktopFragmentPattern          *regexp.Regexp
-	desktopFragmentPatternOnce      sync.Once
-	desktopExcludePattern           *regexp.Regexp
-	desktopExcludePatternOnce       sync.Once
 )
 
 func getArmPattern() *regexp.Regexp {
@@ -54,7 +45,7 @@ func getLoongPattern() *regexp.Regexp {
 
 func getMipsPattern() *regexp.Regexp {
 	mipsPatternOnce.Do(func() {
-		mipsPattern = regexp.MustCompile(`(?i)` + common.WrapDeviceDetectorPattern(`mips`))
+		mipsPattern = regexp.MustCompile(`(?i)` + common.WrapDeviceDetectorPattern(`(?:Linux ?)?mips`))
 	})
 	return mipsPattern
 }
@@ -87,36 +78,6 @@ func getX86Pattern() *regexp.Regexp {
 	return x86Pattern
 }
 
-func getAndroidHintsFragmentPattern() *regexp.Regexp {
-	androidHintsFragmentPatternOnce.Do(func() {
-		// Pattern: Android (?:1[0-6][.\d]*; K(?: Build/|[;)])|1[0-6]\)) AppleWebKit
-		androidHintsFragmentPattern = regexp.MustCompile(`(?i)Android (?:1[0-6][.\d]*; K(?: Build/|[;)])|1[0-6]\)) AppleWebKit`)
-	})
-	return androidHintsFragmentPattern
-}
-
-func getAndroidReplacePattern() *regexp.Regexp {
-	androidReplacePatternOnce.Do(func() {
-		// Pattern: Android (?:10[.\d]*; K|1[1-5])
-		androidReplacePattern = regexp.MustCompile(`(?i)Android (?:10[.\d]*; K|1[1-5])`)
-	})
-	return androidReplacePattern
-}
-
-func getDesktopFragmentPattern() *regexp.Regexp {
-	desktopFragmentPatternOnce.Do(func() {
-		desktopFragmentPattern = regexp.MustCompile(`(?i)(?:Windows (?:NT|IoT)|X11; Linux x86_64)`)
-	})
-	return desktopFragmentPattern
-}
-
-func getDesktopExcludePattern() *regexp.Regexp {
-	desktopExcludePatternOnce.Do(func() {
-		desktopExcludePattern = regexp.MustCompile(`(?i)CE-HTML| Mozilla/|Andr[o0]id|Tablet|Mobile|iPhone|Windows Phone|ricoh|OculusBrowser|PicoBrowser|Lenovo|compatible; MSIE|Trident/|Tesla/|XBOX|FBMD/|ARM; ?([^)]+)`)
-	})
-	return desktopExcludePattern
-}
-
 // Parser parses a single user agent for OS information.
 // Created via ParserFactory.NewParser() - do not instantiate directly.
 type Parser struct {
@@ -137,7 +98,7 @@ func (p *Parser) ParseWithScan(scan *common.Scan) *Match {
 	}
 
 	// Restore user agent from client hints (inject device model if available)
-	p.restoreUserAgentFromClientHints()
+	p.userAgent = mobile.RestoreUserAgent(p.userAgent, p.clientHints)
 
 	osFromClientHints := p.parseOsFromClientHints()
 	osFromUserAgent := p.parseOsFromUserAgent(scan)
@@ -160,6 +121,10 @@ func (p *Parser) ParseWithScan(scan *common.Scan) *Match {
 			} else {
 				version = osFromUserAgent.Version
 			}
+		}
+
+		if name == "Puffin OS" {
+			version = osFromUserAgent.Version
 		}
 
 		// If the OS name detected from client hints matches the OS family from user agent
@@ -474,55 +439,6 @@ func (p *Parser) parsePlatform(scan *common.Scan) string {
 	}
 
 	return ""
-}
-
-// restoreUserAgentFromClientHints modifies the user agent by injecting device model from client hints.
-// This mirrors PHP AbstractParser::restoreUserAgentFromClientHints()
-func (p *Parser) restoreUserAgentFromClientHints() {
-	if p.clientHints == nil {
-		return
-	}
-
-	deviceModel := p.clientHints.GetModel()
-	if deviceModel == "" {
-		return
-	}
-
-	// Restore Android User Agent
-	if p.hasUserAgentClientHintsFragment() {
-		osVersion := p.clientHints.GetOperatingSystemVersion()
-		if osVersion == "" {
-			osVersion = "10"
-		}
-
-		replacement := "Android " + osVersion + "; " + deviceModel
-		p.userAgent = getAndroidReplacePattern().ReplaceAllString(p.userAgent, replacement)
-		return
-	}
-
-	// Restore Desktop User Agent
-	if !p.hasDesktopFragment() {
-		return
-	}
-
-	// Replace X11; Linux x86_64 with X11; Linux x86_64; deviceModel
-	p.userAgent = strings.Replace(p.userAgent, "X11; Linux x86_64", "X11; Linux x86_64; "+deviceModel, 1)
-}
-
-// hasUserAgentClientHintsFragment checks if the user agent contains Android client hints fragment.
-// Mirrors PHP AbstractParser::hasUserAgentClientHintsFragment()
-func (p *Parser) hasUserAgentClientHintsFragment() bool {
-	if getAndroidHintsFragmentPattern().MatchString(p.userAgent) {
-		return !strings.Contains(strings.ToLower(p.userAgent), "telegram-android/")
-	}
-	return false
-}
-
-// hasDesktopFragment checks if the user agent is from a desktop browser.
-// Mirrors PHP AbstractParser::hasDesktopFragment()
-func (p *Parser) hasDesktopFragment() bool {
-	return getDesktopFragmentPattern().MatchString(p.userAgent) &&
-		!getDesktopExcludePattern().MatchString(p.userAgent)
 }
 
 // Helper types and functions

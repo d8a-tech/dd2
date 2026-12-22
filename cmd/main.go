@@ -129,6 +129,9 @@ func compatReportMain(args []string) error {
 		}
 		fmt.Printf("  %-20s %4d tests, %s\n", p.Name, p.Passed+p.Failed, status)
 	}
+	if report.FailedTests > 0 {
+		return fmt.Errorf("%d out of %d tests failed", report.FailedTests, report.TotalTests)
+	}
 	return nil
 }
 

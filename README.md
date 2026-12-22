@@ -66,7 +66,7 @@ Run `go generate` before `go build`, e.g. as a CI or Dockerfile step, and keep `
 | dd2 v1.2.0 | 35,647 / 37,628 (94.74%) | 5,762 µs |
 | dd2 generated | 37,628 / 37,628 (100%) | 225 µs |
 
-Compatibility compares all detection fields on the [pinned Matomo fixtures](https://github.com/matomo-org/device-detector/tree/c6a7670a6af64945b37707b88cf81ae6d3fb9b61/Tests/fixtures), treating missing and empty values alike. CPU figures are medians of three warmed, uncached runs on one Linux ARM64 core, using the same 1,200 distinct user agents with Client Hints prepared beforehand.
+Compatibility compares all detection fields on the [Matomo fixtures at c6a7670a](https://github.com/matomo-org/device-detector/tree/c6a7670a6af64945b37707b88cf81ae6d3fb9b61/Tests/fixtures), treating missing and empty values alike. The table was measured with the rules and fixtures of that commit. The current rules are Matomo 6.6.0, with 38,406 / 38,406 matches (100%) on its fixtures. CPU figures are medians of three warmed, uncached runs on one Linux ARM64 core, using the same 1,200 distinct user agents with Client Hints prepared beforehand.
 
 In [d8a OSS](https://github.com/d8a-tech/d8a) v1.9.0, replacing v1.2.0 with the generated matcher reduced **whole-tracker CPU per event** by 10% at 99% cache hits, 62% at 90% hits and 91% with no hits. At 100% hits, CPU was roughly unchanged. This local GA4 replay used the tracker's 30-second cache and console warehouse.
 

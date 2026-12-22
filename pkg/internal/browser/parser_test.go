@@ -18,7 +18,8 @@ import (
 func TestHintBrandPrecedence(t *testing.T) {
 	for _, tc := range []struct{ header, want string }{
 		{`"Opera Mini Android";v="96", "Chromium";v="142", "Android WebView";v="142"`, "Opera Mini"},
-		{`"Chromium";v="142", "Google Chrome";v="142", "Opera Mini Android";v="96"`, "Chrome"},
+		{`"Chromium";v="142", "Google Chrome";v="142", "Opera Mini Android";v="96"`, "Opera Mini"},
+		{`"Google Chrome";v="142", "Chromium";v="142"`, "Chrome"},
 	} {
 		p := &Parser{clientHints: clienthints.Factory(map[string]any{"Sec-CH-UA": tc.header})}
 		require.Equal(t, tc.want, p.parseBrowserFromClientHints().Name)
@@ -344,36 +345,6 @@ func TestEngineVersion(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.engine, func(t *testing.T) {
 			got := ParseEngineVersion(tc.ua, tc.engine)
-			assert.Equal(t, tc.expected, got)
-		})
-	}
-}
-
-// TestCompareVersions tests version comparison.
-func TestCompareVersions(t *testing.T) {
-	tests := []struct {
-		v1       string
-		v2       string
-		expected int
-	}{
-		{"1.0", "1.0", 0},
-		{"1.0", "2.0", -1},
-		{"2.0", "1.0", 1},
-		{"1.0.0", "1.0", 1},  // PHP: 1.0.0 > 1.0
-		{"1.0", "1.0.0", -1}, // PHP: 1.0 < 1.0.0
-		{"1.0.1", "1.0", 1},
-		{"1.0", "1.0.1", -1},
-		{"10.0", "9.0", 1},
-		{"", "", 0},
-		{"1.0", "", 1},
-		{"", "1.0", -1},
-		{"112", "112.0.0.0", -1}, // PHP: 112 < 112.0.0.0
-		{"112.0.0.0", "112", 1},  // PHP: 112.0.0.0 > 112
-	}
-
-	for _, tc := range tests {
-		t.Run(tc.v1+"_vs_"+tc.v2, func(t *testing.T) {
-			got := compareVersions(tc.v1, tc.v2)
 			assert.Equal(t, tc.expected, got)
 		})
 	}

@@ -66,8 +66,8 @@ func (p *Parser) matchEntry(e *Entry, ua string) *Match {
 		brand = ""
 	}
 
-	// Brand-level model (when no models array exists).
-	if e.Model != "" && len(e.Models) == 0 {
+	// A brand-level model takes precedence over the models list.
+	if e.Model != "" {
 		return &Match{
 			Type:  deviceType,
 			Brand: brand,
