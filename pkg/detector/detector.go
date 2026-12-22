@@ -2,6 +2,7 @@ package detector
 
 import (
 	"errors"
+	"regexp"
 	"strings"
 
 	"github.com/d8a-tech/dd2/v2/pkg/clienthints"
@@ -278,6 +279,7 @@ type ParseResult struct {
 func (d *DeviceDetector) Parse(ua string, ch *clienthints.ClientHints) *ParseResult {
 	scan := d.shared.NewScan()
 	defer scan.Release()
+	ch = facebookAppHints(ua, ch, scan)
 	result := &ParseResult{
 		userAgent:   ua,
 		clientHints: ch,
@@ -312,13 +314,35 @@ func (d *DeviceDetector) Parse(ua string, ch *clienthints.ClientHints) *ParseRes
 	return result
 }
 
+var facebookApp = regexp.MustCompile(`(?i)FBAB/([a-z0-9.]+)`)
+
+// facebookAppHints replaces client hints without an app by the app named in the
+// user agent of a Facebook in-app browser, as DeviceDetector::setClientHints does.
+func facebookAppHints(ua string, ch *clienthints.ClientHints, scan *common.Scan) *clienthints.ClientHints {
+	if ch != nil && ch.GetApp() != "" || !strings.Contains(scan.Lower(ua), "fbab/") {
+		return ch
+	}
+	if m := facebookApp.FindStringSubmatch(ua); m != nil {
+		return clienthints.Factory(map[string]any{"x-requested-with": m[1]})
+	}
+	return ch
+}
+
 // detectDevice tries to detect the device type from device-specific parsers.
 // PHP order: HbbTv, ShellTv, Notebook, Console, CarBrowser, Camera, PortableMediaPlayer, Mobile
 func (d *DeviceDetector) detectDevice(result *ParseResult, ua string, scan *common.Scan) {
+	// Without a model from client hints, desktop and reduced Android user agents
+	// name no device, so the rules are not matched against them.
+	hasModel := result.clientHints != nil && result.clientHints.GetModel() != ""
+	matchRules := hasModel || !mobile.HasDesktopFragment(ua) && !mobile.HasClientHintsFragment(ua)
+
 	// 1. Try HbbTv (returns TV type if detected)
 	if scan.MayContain(ua, "hbbtv/", "smarttva/") {
 		if match := d.hbbtvFactory.NewParser(ua).Parse(); match != nil {
 			result.device = DeviceTypeTV
+			if !matchRules {
+				return
+			}
 			if m := d.televisions.NewParser(ua, mobile.WithClientHints(result.clientHints)).ParseWithScan(scan); m != nil {
 				result.brand, result.model = m.Brand, m.Model
 				if t := DeviceTypeFromString(m.Type); t != DeviceTypeUnknown {
@@ -333,11 +357,18 @@ func (d *DeviceDetector) detectDevice(result *ParseResult, ua string, scan *comm
 	if scan.MayContain(ua, "shell", "tclwebkit") {
 		if match := d.shelltvFactory.NewParser(ua).Parse(); match != nil {
 			result.device = DeviceTypeTV
+			if !matchRules {
+				return
+			}
 			if m := d.shells.NewParser(ua, mobile.WithClientHints(result.clientHints)).ParseWithScan(scan); m != nil {
 				result.brand, result.model = m.Brand, m.Model
 			}
 			return
 		}
+	}
+
+	if !matchRules {
+		return
 	}
 
 	// 3. Try notebook
@@ -382,24 +413,14 @@ func (d *DeviceDetector) detectDevice(result *ParseResult, ua string, scan *comm
 	}
 
 	// 8. Mobile - handles smartphones, tablets, phablets, feature phones
-	// Skip if this is clearly a desktop browser
-	if result.clientHints != nil && result.clientHints.GetModel() != "" || !mobile.HasDesktopFragment(ua) && !mobile.HasClientHintsFragment(ua) {
-		var mobileMatch *mobile.Match
-		if result.clientHints != nil {
-			mobileMatch = d.mobileFactory.NewParser(ua, mobile.WithClientHints(result.clientHints)).ParseWithScan(scan)
-		} else {
-			mobileMatch = d.mobileFactory.NewParser(ua).ParseWithScan(scan)
-		}
-		if mobileMatch != nil {
-			result.device = DeviceTypeFromString(mobileMatch.Type)
-			result.brand = mobileMatch.Brand
-			result.model = mobileMatch.Model
-			return
-		}
+	if m := d.mobileFactory.NewParser(ua, mobile.WithClientHints(result.clientHints)).ParseWithScan(scan); m != nil {
+		result.device = DeviceTypeFromString(m.Type)
+		result.brand, result.model = m.Brand, m.Model
+		return
 	}
 
 	// 9. Try to detect device type from client hints form factors
-	if result.clientHints != nil && result.clientHints.GetModel() != "" {
+	if hasModel {
 		if deviceType := detectDeviceTypeFromFormFactors(result.clientHints.GetFormFactors()); deviceType != DeviceTypeUnknown {
 			result.device = deviceType
 			// Model from client hints
@@ -716,8 +737,13 @@ func (r *ParseResult) IsBot() bool {
 }
 
 // IsMobile returns true if the device is mobile.
-// PHP logic: mobile device types OR mobile-only browser OR (!bot && !desktop && known OS)
+// PHP logic: !bot && (mobile device types OR mobile-only browser OR (!desktop && known OS))
 func (r *ParseResult) IsMobile() bool {
+	// Bots can also send client hints
+	if r.IsBot() {
+		return false
+	}
+
 	// Client hints indicate mobile
 	if r.clientHints != nil && r.clientHints.IsMobile() {
 		return true
@@ -746,8 +772,7 @@ func (r *ParseResult) IsMobile() bool {
 		return false
 	}
 
-	// Final fallback: not bot and not desktop
-	return !r.IsBot() && !r.IsDesktop()
+	return !r.IsDesktop()
 }
 
 // IsDesktop returns true if the device is a desktop.

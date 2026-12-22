@@ -9,22 +9,19 @@ import (
 
 // Pre-compiled regexes for heuristics (compiled once at package init).
 var (
-	// Desktop fragment detection: Windows NT/IoT or X11 Linux x86_64
-	reDesktopFragment = regexp.MustCompile(`(?i)(?:Windows (?:NT|IoT)|X11; Linux x86_64)`)
+	reDesktopFragment = regexp.MustCompile(`(?i)(?:Windows (?:NT|IoT)|X11; (?:Linux|CrOS) x86_64|Macintosh; Intel Mac OS X)`)
 
 	// Exclusion patterns: if present, it's NOT a desktop (even if desktop fragment matches)
 	// CE-HTML, Mozilla/, Android, Tablet, Mobile, iPhone, Windows Phone, etc.
-	reDesktopExclude = regexp.MustCompile(`(?i)CE-HTML| Mozilla/|Andr[o0]id|Tablet|Mobile|iPhone|Windows Phone|ricoh|OculusBrowser|PicoBrowser|Lenovo|compatible; MSIE|Trident/|Tesla/|XBOX|FBMD/|ARM; ?(?:[^)]+)`)
+	reDesktopExclude = regexp.MustCompile(`(?i)CE-HTML| Mozilla/|Andr[o0]id|Tablet|Mobile|iPhone|Windows Phone|ricoh|OculusBrowser|PicoBrowser|Lenovo|compatible; MSIE|Trident/|Tesla/|XBOX|FBMD/|ARM; ?(?:[^)]+)|Steam`)
 
-	// Client hints fragment: Android 10-16 with "; K" (Chromium privacy mode)
-	// Pattern: Android 10.x; K Build/ or Android 10; K) or Android 10-16)
-	reClientHintsFragment = regexp.MustCompile(`(?i)Android (?:1[0-6][.\d]*; K(?: Build/|[;)])|1[0-6]\)) AppleWebKit`)
+	// Client hints fragment: the reduced Android UA ("Android 10; K") Chromium sends for privacy,
+	// or a UA whose model was replaced by a random ten character ID.
+	reClientHintsFragment = regexp.MustCompile(`(?i)Android (?:1[0-7][.\d]*; (?:K(?: Build/|[;)])|[A-Za-z0-9]{10}; U;.+)|1[0-7]\)) AppleWebKit`)
 
-	// Pattern for restoring UA: replace "Android 10; K" or similar with actual version/model
-	reRestoreAndroid = regexp.MustCompile(`(?i)Android (?:10[.\d]*; K|1[1-6])`)
-
-	// Pattern for restoring UA for desktop: inject model into X11 fragment
-	reRestoreX11 = regexp.MustCompile(`(?i)X11; Linux x86_64`)
+	// The replaced fragments are case-sensitive, as in PHP.
+	reRestoreAndroid = regexp.MustCompile(`Android (?:10[.\d]*; K|1[1-7])`)
+	restoreDesktop   = []string{"X11; Linux x86_64", "Windows NT 10.0; Win64; x64"}
 )
 
 // HasDesktopFragment returns true if the user agent appears to be from a desktop browser.
@@ -32,7 +29,7 @@ var (
 //
 // PHP: AbstractDeviceParser::hasDesktopFragment()
 func HasDesktopFragment(ua string) bool {
-	// Must have Windows NT/IoT or X11 Linux x86_64
+	// Must have a Windows, X11 or Macintosh fragment
 	if !reDesktopFragment.MatchString(ua) {
 		return false
 	}
@@ -79,13 +76,14 @@ func RestoreUserAgent(ua string, ch *clienthints.ClientHints) string {
 	// For Android with client hints, replace "Android 10; K" with "Android {version}; {model}"
 	if HasClientHintsFragment(ua) {
 		replacement := "Android " + osVersion + "; " + model
-		return reRestoreAndroid.ReplaceAllString(ua, replacement)
+		return reRestoreAndroid.ReplaceAllLiteralString(ua, replacement)
 	}
 
-	// For Desktop (X11 Linux) with client hints, inject model after x86_64
+	// For Desktop with client hints, inject the model after the platform
 	if HasDesktopFragment(ua) {
-		replacement := "X11; Linux x86_64; " + model
-		return reRestoreX11.ReplaceAllString(ua, replacement)
+		for _, platform := range restoreDesktop {
+			ua = strings.ReplaceAll(ua, platform, platform+"; "+model)
+		}
 	}
 
 	return ua

@@ -90,6 +90,8 @@ func (p *Parser) ParseWithScan(scan *common.Scan) *Match {
 		name = browserFromClientHints.Name
 		version = browserFromClientHints.Version
 		short = browserFromClientHints.ShortName
+		engine = browserFromClientHints.Engine
+		engineVersion = browserFromClientHints.EngineVersion
 
 		// If the version reported from the client hints is YYYY or YYYY.MM (e.g., 2022 or 2022.04),
 		// then it is the Iridium browser
@@ -124,6 +126,11 @@ func (p *Parser) ParseWithScan(scan *common.Scan) *Match {
 			engineVersion = browserFromUserAgent.EngineVersion
 		}
 
+		if engine == "Blink" && name != "Iridium" && browserFromUserAgent.Engine == engine &&
+			common.CompareVersions(browserFromUserAgent.EngineVersion, engineVersion) > 0 {
+			engineVersion = browserFromUserAgent.EngineVersion
+		}
+
 		// If client hints report Chromium, but user agent detects a Chromium based browser, we favor this instead
 		if (name == "Chromium" || name == "Chrome Webview") && browserFromUserAgent.Name != "" {
 			notChromiumBased := []string{"CR", "CV", "AN", "CM"}
@@ -137,7 +144,11 @@ func (p *Parser) ParseWithScan(scan *common.Scan) *Match {
 			if isChromiumBased {
 				name = browserFromUserAgent.Name
 				short = browserFromUserAgent.ShortName
-				version = browserFromUserAgent.Version
+				// Keep a more detailed client hints version of the same major release
+				if majorVersion(browserFromUserAgent.Version) != majorVersion(version) ||
+					common.CompareVersions(version, browserFromUserAgent.Version) <= 0 {
+					version = browserFromUserAgent.Version
+				}
 			}
 		}
 
@@ -162,7 +173,7 @@ func (p *Parser) ParseWithScan(scan *common.Scan) *Match {
 		// In case the user agent reports a more detailed version, we try to use this instead
 		if browserFromUserAgent.Version != "" &&
 			strings.HasPrefix(browserFromUserAgent.Version, version) &&
-			compareVersions(version, browserFromUserAgent.Version) < 0 {
+			common.CompareVersions(version, browserFromUserAgent.Version) < 0 {
 			version = browserFromUserAgent.Version
 		}
 
@@ -172,8 +183,13 @@ func (p *Parser) ParseWithScan(scan *common.Scan) *Match {
 
 		// In case client hints report a more detailed engine version, we try to use this instead
 		if engine == "Blink" && name != "Iridium" &&
-			compareVersions(engineVersion, browserFromClientHints.Version) < 0 {
+			common.CompareVersions(engineVersion, browserFromClientHints.Version) < 0 {
 			engineVersion = browserFromClientHints.Version
+		}
+
+		if engine == "Blink" && name != "Iridium" &&
+			common.CompareVersions(browserFromUserAgent.EngineVersion, browserFromClientHints.EngineVersion) < 0 {
+			engineVersion = browserFromClientHints.EngineVersion
 		}
 	} else {
 		name = browserFromUserAgent.Name
@@ -271,19 +287,32 @@ func (p *Parser) parseBrowserFromClientHints() *Match {
 		return result
 	}
 
+	// The Chromium brand carries the engine version
+	for _, engineBrand := range []string{"Android WebView", "Chromium"} {
+		i := slices.IndexFunc(brandList, func(b clienthints.BrandVersion) bool { return b.Brand == engineBrand })
+		if i >= 0 {
+			result.Engine = "Blink"
+			result.EngineVersion = brandList[i].Version
+			break
+		}
+	}
+
 	for _, hint := range brandList {
 		brand := applyClientHintMapping(hint.Brand)
 
-		if code := browserNames.Hint(brand); code != "" {
+		// Chromium never replaces an already detected Chrome
+		if code := browserNames.Hint(brand); code != "" && (result.Name != "Chrome" || AvailableBrowsers[code] != "Chromium") {
 			result.Name = AvailableBrowsers[code]
 			result.ShortName = code
 			result.Version = buildVersion(hint.Version, nil)
 		}
 
-		// If we detected a brand that is not Chromium, we use it
-		if result.Name != "" && result.Name != "Chromium" && result.Name != "Microsoft Edge" {
-			break
+		// Generic brands may be followed by a more specific one
+		switch result.Name {
+		case "", "Chrome", "Chromium", "Microsoft Edge":
+			continue
 		}
+		break
 	}
 
 	if brandVersion := p.clientHints.GetBrandVersion(); brandVersion != "" {
@@ -374,9 +403,9 @@ func (p *Parser) buildEngine(engineSpec *EngineSpec, browserVersion string, scan
 
 		for version, versionEngine := range engineSpec.Versions {
 			// Only consider if browserVersion >= this version
-			if compareVersions(browserVersion, version) >= 0 {
+			if common.CompareVersions(browserVersion, version) >= 0 {
 				// Check if this version is higher than our current best
-				if bestVersion == "" || compareVersions(version, bestVersion) > 0 {
+				if bestVersion == "" || common.CompareVersions(version, bestVersion) > 0 {
 					bestVersion = version
 					bestEngine = versionEngine
 				}
@@ -432,60 +461,11 @@ func buildVersion(template string, matches []string) string {
 	return v
 }
 
-// compareVersions compares two version strings.
-// Returns -1 if v1 < v2, 0 if v1 == v2, 1 if v1 > v2.
-// This mirrors PHP's version_compare behavior where "112" < "112.0.0.0"
-// (a longer version string with the same prefix is considered greater).
-func compareVersions(v1, v2 string) int {
-	if v1 == "" && v2 == "" {
-		return 0
-	}
-	if v1 == "" {
-		return -1
-	}
-	if v2 == "" {
-		return 1
-	}
-
-	parts1 := strings.Split(v1, ".")
-	parts2 := strings.Split(v2, ".")
-
-	maxLen := len(parts1)
-	if len(parts2) > maxLen {
-		maxLen = len(parts2)
-	}
-
-	for i := 0; i < maxLen; i++ {
-		var n1, n2 int
-		var has1, has2 bool
-
-		if i < len(parts1) {
-			n1, _ = strconv.Atoi(parts1[i])
-			has1 = true
-		}
-		if i < len(parts2) {
-			n2, _ = strconv.Atoi(parts2[i])
-			has2 = true
-		}
-
-		if n1 < n2 {
-			return -1
-		}
-		if n1 > n2 {
-			return 1
-		}
-
-		// If values are equal but one has the part and one doesn't,
-		// the one with more parts is greater (PHP behavior)
-		if has1 && !has2 {
-			return 1
-		}
-		if !has1 && has2 {
-			return -1
-		}
-	}
-
-	return 0
+// majorVersion returns the leading number of a version, or 0.
+func majorVersion(version string) int {
+	major, _, _ := strings.Cut(version, ".")
+	n, _ := strconv.Atoi(major)
+	return n
 }
 
 // applyClientHintMapping applies the client hint mapping.

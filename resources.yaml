@@ -1,13 +1,16 @@
 ---
 version: 1
-generated_at: 2026-01-28T22:45:56.523738356Z
+generated_at: 2026-12-22T13:26:07.578504161Z
 mappings:
+    - from: php/Tests/Parser/fixtures/type-methods.yml
+      to: pkg/detector/fixtures/type-methods.yml
+      sha256: 92c183ec8175de3e2aa1b93fc98bc6cfab4665064e2ba91a6a1d1e83dbc816b5
     - from: php/Tests/fixtures/bots.yml
       to: pkg/internal/bots/fixtures/bots.yml
-      sha256: 0d134f7c15fc294f993c294a8f1d0b9d5df54498dd61aff9743d366222ddd6b8
+      sha256: b1f6dbf9619de718d28511aef561fa7c95710e436a6b694e562725f3b2ee7571
     - from: php/Tests/Parser/Client/fixtures/browser.yml
       to: pkg/internal/browser/fixtures/browser.yml
-      sha256: 66cd450ca9fb320282b785a13cc2b86760f19d126127e682fb3d3ca655e6bacc
+      sha256: 362d2a5dc5582003f2636bc400b7038a9fd1a4527c9bef67dca533d77287ca2f
     - from: php/Tests/Parser/Device/fixtures/camera.yml
       to: pkg/internal/camera/fixtures/camera.yml
       sha256: bd3c48dd21ed15a8544aa3869e122ded4e383ddfed7ec8583bbf76e58e596882
@@ -16,64 +19,61 @@ mappings:
       sha256: 879affee92a280129437a917ac76c10cb4c237b89913ee6cb45edceda8f8e0bf
     - from: php/Tests/Parser/Device/fixtures/console.yml
       to: pkg/internal/console/fixtures/console.yml
-      sha256: e8303b0a0a4fefa8646d9cd8c3b77a9320df83a0f1c70a22bb67d893ef54f24f
-    - from: php/Tests/Parser/fixtures/type-methods.yml
-      to: pkg/detector/fixtures/type-methods.yml
-      sha256: 92c183ec8175de3e2aa1b93fc98bc6cfab4665064e2ba91a6a1d1e83dbc816b5
+      sha256: 572930fa207f6193344f85ed394d1c22cf245b3c3c84570bf50e454afe952189
     - from: php/Tests/Parser/Client/fixtures/feed_reader.yml
       to: pkg/internal/feedreader/fixtures/feed_reader.yml
       sha256: a6f7dff4630c39c76dcde0c672ca23b450ded309185b86f0fceb7a21bb811f08
     - from: php/Tests/Parser/Client/fixtures/library.yml
       to: pkg/internal/library/fixtures/library.yml
-      sha256: 77a5e711b82c1c0b5b293c3bda3a55932cead5c9cc3cbf0f5beab7cec96d9aa3
+      sha256: 7fd343894a5dc376b0d3fd5fb5113eb0e7c17745d7f08aba6d0c2e79917a88d3
     - from: php/Tests/Parser/Client/fixtures/mediaplayer.yml
       to: pkg/internal/mediaplayer/fixtures/mediaplayer.yml
       sha256: 17aed37805478ec57defc3a34d5e073af37713ab146d0281acb756ef33e04ff3
     - from: php/Tests/Parser/Client/fixtures/mobile_app.yml
       to: pkg/internal/mobileapp/fixtures/mobile_app.yml
-      sha256: cca9d5bd17c1dfde29eab50ca493dff45ac4deb368ed109c003a2ad7afb00869
+      sha256: cf904d6867c5de548ac4df5f85353c9ea04467aae73ed021fde91831eea8277e
     - from: php/Tests/Parser/Device/fixtures/notebook.yml
       to: pkg/internal/notebook/fixtures/notebook.yml
       sha256: c65d0837c8a8d682412101fba535cd3d4b61dfdedacf902b589aa7941959a996
     - from: php/Tests/Parser/fixtures/oss.yml
       to: pkg/internal/operatingsystem/fixtures/oss.yml
-      sha256: 401708ba692d410502a69e4b52eb44b83d0a1cf338225f6c759e3ab037b0cff4
+      sha256: a8361a3a8589284c77a35b91f699314e8c4ab5612f13123e4b79305fb1b574a7
     - from: php/Tests/Parser/Client/fixtures/pim.yml
       to: pkg/internal/pim/fixtures/pim.yml
-      sha256: 5514fb45b2c459a8c9a671395542ef1ff3cbbcb6f4ee629874930c786020fece
+      sha256: 74d7559541fc3a4b76345d40e366c7c73b1ef7cbfc77e13b69b8ed9db2abbe9f
     - from: php/Tests/Parser/fixtures/vendorfragments.yml
       to: pkg/internal/vendorfragment/fixtures/vendorfragments.yml
       sha256: d167f795efa483a402318aaa31f45f2b0700859dfae8e160565b8709936b3a69
     - from: php/regexes/bots.yml
       to: regexes/bots.yml
-      sha256: 6807e4faaa3579cb904b9aa5a2cf25143923346f0386ca12d903c4d014f4a713
+      sha256: e29210619aa6b5bdbe2b6eb46252233407a034a9cf5c8b8af49d6f22ed2a7007
     - from: php/regexes/client/browser_engine.yml
       to: regexes/client/browser_engine.yml
       sha256: e34514728a4ba9751e96102726e3f7400c7f80db5b247a2e93f567c6a9a9c165
     - from: php/regexes/client/browsers.yml
       to: regexes/client/browsers.yml
-      sha256: 8ed3584ea8e45f513c619647ca9ec78532c0c2e0757765e41966895d51e077ef
+      sha256: 8dbc1a2f6c6c4b6574d3b7844ace65f2bdebe8b8af79f810b151f677e2c1bd5e
     - from: php/regexes/client/feed_readers.yml
       to: regexes/client/feed_readers.yml
       sha256: b720517d37d2d7fb2845630d8a957abfe20200254d93d295de88025ba3f88b4d
     - from: php/regexes/client/hints/apps.yml
       to: regexes/client/hints/apps.yml
-      sha256: 05c486c862c8cfda2b0090f022a5f433ceb0116872710eb4334c0b7999ac2a8e
+      sha256: 549a87ca5696a6eae622f1232c0ec6fe08e8dfdacbf8750c88f71e7acc8ba245
     - from: php/regexes/client/hints/browsers.yml
       to: regexes/client/hints/browsers.yml
-      sha256: 3f3add87ff4a299950041f1fd411324902d40361a939debc3e7a4ac68766d051
+      sha256: 3bd21969026b0de6d6120bdf00a3555683fe87c6adab8e6deb42c288d1e6d327
     - from: php/regexes/client/libraries.yml
       to: regexes/client/libraries.yml
-      sha256: e3eb7de2ad577e6e6c8d63174abe6458b7cd6a148df29d3d15c853fe6586b8d3
+      sha256: 96b2accf8d30d055b54fa6651dc9bec015f8f21b51c27999364b85c5d793b133
     - from: php/regexes/client/mediaplayers.yml
       to: regexes/client/mediaplayers.yml
       sha256: 5cfda935bdebba405dfea6df39e31b5c50e7d6a357a10e2a3beca192457fda1e
     - from: php/regexes/client/mobile_apps.yml
       to: regexes/client/mobile_apps.yml
-      sha256: 6ea524edb540650e6e87eb3cc81b07dd52181f3b067fb04676314fd345ada3d6
+      sha256: 1db21b4d05f93af8daa6a9b6652a16d4e1037de9f2f2783a3f6122c183c7a424
     - from: php/regexes/client/pim.yml
       to: regexes/client/pim.yml
-      sha256: 05cc12efa1afa4c01119b159d55c0c543841f2a0bf1af50f667663a5bc3baaa3
+      sha256: e63e88299bdfa896354239406e1149843041e3c4347aee296327a524a34a1ece
     - from: php/regexes/device/cameras.yml
       to: regexes/device/cameras.yml
       sha256: 18cf615b99af9c583bb9b2f9fc3424b28abb9ffd9614c63320149067f9c031af
@@ -82,10 +82,10 @@ mappings:
       sha256: 889dce891765bb76e6b8bcd27b54155256f5ac9a105e84c591e5fe15f16f3784
     - from: php/regexes/device/consoles.yml
       to: regexes/device/consoles.yml
-      sha256: ef80d88ef2f6e8b870860d289e3a5fba76abb4f3044f535f0f6154ae4d7c135d
+      sha256: 7f712c6d4800d0597f65cbbead4910d3e96ce18eff2172aaa5ee27705989437a
     - from: php/regexes/device/mobiles.yml
       to: regexes/device/mobiles.yml
-      sha256: dcd6a7094651672c5b11a25f65c287cc83efa5c1b4b309a5cefb5e44b3802d50
+      sha256: be3723ab56e9e53ac7dde997dda2027bb6e4f640cc5b6b6661319e7562126ac1
     - from: php/regexes/device/notebooks.yml
       to: regexes/device/notebooks.yml
       sha256: 02758311a62310d134a9448b652b81d34f403144b0152e159f1745adf81f081d
@@ -97,10 +97,10 @@ mappings:
       sha256: 1be3b97ec589d4cf79be7ad32f9625f1e1ead343dacf7d88bdb0760542486a32
     - from: php/regexes/device/televisions.yml
       to: regexes/device/televisions.yml
-      sha256: 6e92ea9026b1a52b0aacdc28ab13e18c480c7cb98f08ac7abc64001c64e0dc20
+      sha256: 02c27023590cd50ab5daea672f6fb67bd353fd7ea5c3047ebd8197aed236103d
     - from: php/regexes/oss.yml
       to: regexes/oss.yml
-      sha256: 7a4cab55dda11703ce557dea9bf3209e88f3c640a7b2e42d0391a78e4e366d1a
+      sha256: 3fe59e4d93325185b2e364e8576ecd6d0c70cc707d24fc207402022e4eca8fd1
     - from: php/regexes/vendorfragments.yml
       to: regexes/vendorfragments.yml
       sha256: 7e49f5990708c4d849f790b5ff04e26ecf4a7dcc31a215822e8584f194d23c7f
