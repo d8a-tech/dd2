@@ -1,13 +1,13 @@
 ---
 version: 1
-generated_at: 2026-12-22T13:26:07.578504161Z
+generated_at: 2026-12-28T06:00:31.550951128Z
 mappings:
     - from: php/Tests/Parser/fixtures/type-methods.yml
       to: pkg/detector/fixtures/type-methods.yml
       sha256: 92c183ec8175de3e2aa1b93fc98bc6cfab4665064e2ba91a6a1d1e83dbc816b5
     - from: php/Tests/fixtures/bots.yml
       to: pkg/internal/bots/fixtures/bots.yml
-      sha256: b1f6dbf9619de718d28511aef561fa7c95710e436a6b694e562725f3b2ee7571
+      sha256: 59184cce62a94c608f1a9ca523731b2d13bd0923103814c822fa63d8fd85887c
     - from: php/Tests/Parser/Client/fixtures/browser.yml
       to: pkg/internal/browser/fixtures/browser.yml
       sha256: 362d2a5dc5582003f2636bc400b7038a9fd1a4527c9bef67dca533d77287ca2f
@@ -25,7 +25,7 @@ mappings:
       sha256: a6f7dff4630c39c76dcde0c672ca23b450ded309185b86f0fceb7a21bb811f08
     - from: php/Tests/Parser/Client/fixtures/library.yml
       to: pkg/internal/library/fixtures/library.yml
-      sha256: 7fd343894a5dc376b0d3fd5fb5113eb0e7c17745d7f08aba6d0c2e79917a88d3
+      sha256: 3f7e5ef3007907a9ec3ec88f525b5531648475c19aa4abefa996d4c04ecc2eb8
     - from: php/Tests/Parser/Client/fixtures/mediaplayer.yml
       to: pkg/internal/mediaplayer/fixtures/mediaplayer.yml
       sha256: 17aed37805478ec57defc3a34d5e073af37713ab146d0281acb756ef33e04ff3
@@ -46,7 +46,7 @@ mappings:
       sha256: d167f795efa483a402318aaa31f45f2b0700859dfae8e160565b8709936b3a69
     - from: php/regexes/bots.yml
       to: regexes/bots.yml
-      sha256: e29210619aa6b5bdbe2b6eb46252233407a034a9cf5c8b8af49d6f22ed2a7007
+      sha256: 0014db235a7c55e3e441d0fa7b8433f64dda0971f66a64d5e776c9732e7a2af6
     - from: php/regexes/client/browser_engine.yml
       to: regexes/client/browser_engine.yml
       sha256: e34514728a4ba9751e96102726e3f7400c7f80db5b247a2e93f567c6a9a9c165
@@ -64,7 +64,7 @@ mappings:
       sha256: 3bd21969026b0de6d6120bdf00a3555683fe87c6adab8e6deb42c288d1e6d327
     - from: php/regexes/client/libraries.yml
       to: regexes/client/libraries.yml
-      sha256: 96b2accf8d30d055b54fa6651dc9bec015f8f21b51c27999364b85c5d793b133
+      sha256: 335f01919ee20d999d07804bc18021bdd571de4c35016c3422a5e5954f276594
     - from: php/regexes/client/mediaplayers.yml
       to: regexes/client/mediaplayers.yml
       sha256: 5cfda935bdebba405dfea6df39e31b5c50e7d6a357a10e2a3beca192457fda1e
